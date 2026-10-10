@@ -1,0 +1,150 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Containers for sumsets"
+  description: >-
+    Lean 4 formalization of the container theorem for sumsets of Campos: for a finite subset Y
+    of an abelian group there is a family of at most exp(2^16 ε^-2 √m (log |Y|)^(3/2)) pairs
+    (X, S) such that every J ⊆ Y with J + J ⊆ I and |I| ≤ m has J ⊆ X and S ⊆ I for some pair,
+    and in each pair either |X| ≤ m / log |Y| or at most ε^2 |X|^2 pairs of elements of X have
+    their sum outside S. The proof uses a variant of the asymmetric container lemma of Morris,
+    Samotij and Saxton, which is also formalized.
+  authors:
+    - name: "Gabriel Dahia"
+      github: "gdahia"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Gabriel Dahia"
+      github: "gdahia"
+
+classification:
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["11B13", "11P70", "05C65", "05D40"]
+
+sources:
+  - title: "On the number of sets with a given doubling constant"
+    authors:
+      - "Marcelo Campos"
+    id: "arXiv:1811.05793"
+    type: "article"
+    location: "https://arxiv.org/abs/1811.05793"
+    relationship: "formalizes"
+    note: >-
+      Theorem 4.2 and Theorem 2.2, the latter with the proof of the appendix. See
+      fidelity.divergences for the differences from the paper.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "An asymmetric container lemma and the structure of graphs with no induced 4-cycle"
+    authors:
+      - "Robert Morris"
+      - "Wojciech Samotij"
+      - "David Saxton"
+    id: "arXiv:1806.03706"
+    type: "article"
+    location: "https://arxiv.org/abs/1806.03706"
+    relationship: "background"
+    note: >-
+      The source of the algorithm. The formalization follows the version in the appendix of
+      the paper of Campos.
+
+related_formalizations:
+  - id: "https://github.com/gdahia/CountingSetsWithGivenDoublingViaDimension"
+    relationship: "other"
+    note: >-
+      Uses Theorem 4.2 for subsets of ℤ^d, where it was a hypothesis before this project.
+
+status:
+  scope: >-
+    Theorem 4.2 for a finite subset of an arbitrary abelian group, and Theorem 2.2 for
+    hypergraphs whose edges have at most r₀ vertices in V₀ and exactly r₁ vertices in V₁. The
+    counting theorems of the paper, the supersaturation results and the results on the typical
+    structure are not formalized. The sorry counts below refer to the library and
+    Solution.lean; Challenge.lean contains three statement placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: "Lean 4, Mathlib, shell, the arXiv source of the paper."
+      cost:
+        wall_time: "one session"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        One instruction to prove the container theorem for sumsets in a separate repository
+        in the style of the author's other formalizations. The agent fixed the definitions,
+        the statements and the informal proofs, including the changes listed under
+        fidelity.divergences, and delegated the proofs of the modules to subagents.
+  spend_usd: "not tracked"
+  notes: >-
+    Written by an AI agent directed by Gabriel Dahia. Every proof is checked by Lean. The
+    solution theorems use propext, Classical.choice and Quot.sound only.
+
+fidelity:
+  divergences: >-
+    Theorem 2.2. The paper states the lemma for (r₀, r₁)-bounded hypergraphs, with at most r₁
+    vertices of each edge in V₁. Its proof bounds the number of edges by |V₁| times the
+    maximum degree of a vertex of V₁, which needs every edge to have a vertex in V₁, and this
+    can fail after a round of the algorithm if the edges have different numbers of vertices
+    in V₁. The formalization assumes that every edge has exactly r₁ vertices in V₁ and at
+    most r₀ in V₀. Hypergraphs in the algorithm are multisets of edges, as in the paper. The
+    functions f and g of the paper appear as a function f and, for each independent pair, a
+    fingerprint S; the pair (I, J) need not satisfy I ⊆ V₀. The parameter q is a positive
+    real number and the case r₀ = r₁ = 0 is allowed. The degree bounds Δ of the appendix,
+    defined there by a recursion, are replaced by the closed formula
+    2^s (b/|V₁|)^min(s, r₁) (b/m)^(s - r₁) times the assumed bound, for the hypergraph before
+    round s. A pair is removed in the cleanup step when its degree in the new hypergraph is
+    positive and at least half its bound. The container of a round that removes vertices of V₀
+    is (W, V₁), where the paper writes (W, ∅).
+
+    The proof gives the constants δ₀ = 2^(-((r₀ + r₁ - 1)(r₀ + r₁ + 2) + 1)) / R for the
+    alternative |A| ≥ δ₀ q and δ₁ = 2^(-((r₁ - 1)(r₀ + r₁ + 2) + 1)) / R for the alternative
+    |B| ≤ (1 - δ₁)|V₁|. Both are at least the constant δ = 2^(-(r₀ + r₁ + 1)(r₀ + r₁)) / R of
+    the paper, and the statement with δ is derived from the one with δ₀ and δ₁.
+
+    Theorem 4.2. The statement is the paper's, without the hypothesis m ≥ (log n)^2 and
+    without requiring I ⊆ Y + Y. The hypergraph has an edge ({a + b}, {a, b}) only for
+    distinct a and b, so that every edge has two vertices in V₁; the paper also has the edges
+    ({2a}, {a}). The container lemma is applied with R = 4 / ε^2 instead of 2 / ε^2, with
+    b = ⌈√(m / log n)⌉ and q = m / log n. The paper bounds the depth of the tree by
+    2^14 ε^-2 log n and the number of children by n^(4b), and does not round b. The
+    formalization bounds the number of children by n^(7b) and uses that δ₁ = 2^-8 ε^2 is
+    larger than δ₀ = 2^-13 ε^2, so that the depth is at most (2^13 + 2^8) ε^-2 log n + 1; this
+    leaves room for the rounding and gives the constant 2^16 of the paper. When
+    m ≤ 2^20 ε^-2 log n the family consists of the pairs (J, J + J) with |J + J| ≤ m, and the
+    iteration is used only for larger m.
+
+review:
+  status: "not reviewed"
+  reviewers: []
+  notes: >-
+    No independent mathematical or formalization review. lake comparator, run on macOS on
+    10 October 2026 without its sandbox, accepts the solution with Lean's kernel, nanoda and
+    con-ron. scripts/verify-comparator.sh, which runs it in the sandbox, needs Linux and has
+    not been run.
+
+alignment:
+  namespace: "SumsetContainers"
+  statements:
+    - source: "Theorem 4.2"
+      lean: "SumsetContainers.exists_family_card_le_exp_forall_exists_subset"
+      module: "Challenge"
+      status: "proved"
+      note: "For every m, in any abelian group."
+    - source: "Theorem 2.2"
+      lean: "AsymmetricContainers.exists_forall_exists_fingerprint_subset"
+      module: "Challenge"
+      status: "proved"
+      note: "For hypergraphs whose edges have exactly r₁ vertices in V₁."
+    - source: "Theorem 2.2, with two constants"
+      lean: "AsymmetricContainers.exists_forall_exists_fingerprint_subset_of_two_consts"
+      module: "Challenge"
+      status: "proved"
+      note: "The form used in the proof of Theorem 4.2."
+
+acknowledgements: "Lean 4 and Mathlib; the Palomar registry template."
