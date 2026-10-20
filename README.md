@@ -1,114 +1,195 @@
 # Containers for sumsets
 
-Lean 4 proof of the container theorem for sumsets of Marcelo Campos,
-[*On the number of sets with a given doubling constant*](https://arxiv.org/abs/1811.05793),
-Theorem 4.2. The proof uses a variant of the asymmetric container lemma of Morris, Samotij and
-Saxton, Theorem 2.2 of the same paper, which is also formalized.
+Lean 4 proof of the results of Marcelo Campos,
+[*On the number of sets with a given doubling constant*](https://arxiv.org/abs/1811.05793): the
+bound for the number of sets $J$ with $|J| = s$ and $|J + J| \le K s$ in a finite subset of an
+abelian group (Theorems 1.1, 1.3 and 4.1), the typical structure of such sets of integers
+(Theorems 1.2 and 5.1), the container theorem for sumsets (Theorem 4.2), the variant of the
+asymmetric container lemma of Morris, Samotij and Saxton (Theorem 2.2), and the lower bound for
+popular sums (Theorem 3.1). The paper uses a theorem of Przemysław Mazur,
+[*A structure theorem for sets of small popular doubling*](https://arxiv.org/abs/1506.00445),
+Theorem 1.1, which is also proved here.
+
+The repository also proves the container theorem for sumsets $A + B$ of two sets, Theorem 2.2 of
+Marcelo Campos, Matthew Coulson, Oriol Serra and Maximilian Wötzel,
+[*The typical approximate structure of sets with bounded sumset*](https://arxiv.org/abs/2108.06253),
+and the case of three parts of their container lemma (Theorem 2.1).
 
 ## Results
 
-**Containers for sumsets**
-(`SumsetContainers.exists_family_card_le_exp_forall_exists_subset`). Let `Y` be a finite subset
-of an abelian group, `m` a natural number and `0 < ε < 1 / 4`. There is a family of at most
-`exp (2 ^ 16 * ε⁻² * √m * (log |Y|) ^ (3 / 2))` pairs `(X, S)` with `X ⊆ Y` and `S ⊆ Y + Y` such
-that
+Throughout, $Y$ is a finite subset of an abelian group, $J$ ranges over the subsets of $Y$ with
+$s$ elements, and $x = K^{1/6} s^{5/6} \sqrt{\log |Y|}$, with $\log n$ in place of $\log |Y|$ when
+$Y = \{1, \dots, n\}$.
 
-- whenever `J ⊆ Y` and `J + J ⊆ I` with `|I| ≤ m`, some pair has `S ⊆ I` and `J ⊆ X`;
-- every pair has `|S| ≤ m`, and either `|X| ≤ m / log |Y|` or at most `ε ^ 2 * |X| ^ 2` pairs
-  of elements of `X` have their sum outside `S`.
+**Theorem 4.1** (`GivenDoubling.card_filter_le_exp_mul_choose`). Let
+$2 \le K < 2^{-36} s / (\log |Y|)^3$ and let $\beta$ bound the size of every finite subgroup with
+at most $K s + 2^6 K x$ elements. Then
 
-**The asymmetric container lemma**
-(`AsymmetricContainers.exists_forall_exists_fingerprint_subset`). Let `H` be a nonempty set of
-edges, which are pairs `e` with `e.1 ⊆ V₀`, `e.2 ⊆ V₁`, `|e.1| ≤ r₀` and `|e.2| = r₁`. A pair
-`(I, J)` is independent if no edge `e` has `e.1` disjoint from `I` and `e.2 ⊆ J`. Let `R > 0`,
-`q > 0` and `1 ≤ b ≤ min m |V₁|`, and suppose that for all `T₀` and `T₁`, not both empty, the
-number of edges `e` with `T₀ ⊆ e.1` and `T₁ ⊆ e.2` is at most
+$$\#\{J : |J + J| \le K s\} \le \exp(2^9 \lambda x) \binom{\lfloor (K s + \beta) / 2 \rfloor}{s},
+\qquad \lambda = \min\{K / (K - 2), \log s\}.$$
 
-`R * b ^ (|T₀| + |T₁| - 1) / (m ^ |T₀| * |V₁| ^ |T₁|) * |H|`,
+The factor $\lambda$ is `GivenDoubling.lambda`, equal to $\log s$ when $K = 2$.
 
-times `m / q` if `T₀` is nonempty. Let `δ = 2 ^ (-(r₀ + r₁ + 1) * (r₀ + r₁)) / R`. Then there is
-a function `f` such that every independent pair `(I, J)` with `|I| ≤ m` and `J ⊆ V₁` has a
-fingerprint `S` with `S.1 ⊆ V₀ \ I`, `S.2 ⊆ J`, `|S.1| ≤ r₀ * b` and `|S.2| ≤ r₁ * b`, whose
-container `(A, B) = f S` satisfies `A ⊆ I`, `J ⊆ B ⊆ V₁`, and `|A| ≥ δ * q` or
-`|B| ≤ (1 - δ) * |V₁|`. If `S.1` is nonempty then `|A| ≥ δ * q`.
+**Theorem 1.3** (`GivenDoubling.card_filter_le_two_pow_mul_choose`). Let $\delta > 0$, $2 \le K$
+and $C K (\log |Y|)^3 \le s$, where
+
+$$C = C(\delta) = 2^{38} + 2 (2^9 / \theta^3)^6 + 8 / \theta^2 + 2^7 / \delta^2,
+\qquad \theta = \min(\delta, 1) / 32$$
+
+(`GivenDoubling.Count.C`), and let $\beta$ bound the size of every finite subgroup with at most
+$(1 + \delta) K s$ elements. Then
+
+$$\#\{J : |J + J| \le K s\} \le 2^{\delta s} \binom{\lfloor (K s + \beta) / 2 \rfloor}{s}.$$
+
+**Theorem 1.1** (`GivenDoubling.card_filter_le_two_pow_mul_choose_int`). If $Y$ is a finite set
+of integers, $\delta > 0$, $2 \le K$ and $C(\delta) K (\log |Y|)^3 \le s$, then
+
+$$\#\{J : |J + J| \le K s\} \le 2^{\delta s} \binom{\lfloor K s / 2 \rfloor}{s}.$$
+
+This was conjectured by Alon, Balogh, Morris and Samotij, with $s \ge C \log n$ and
+$K \le s / C$ in place of $C K (\log n)^3 \le s$.
+
+**Theorem 5.1** (`GivenDoubling.card_filter_not_exists_progression_le_exp_mul`). Let
+$Y = \{1, \dots, n\}$ and $2 \le K \le 2^{-120} s / (\log n)^3$. Among the $J$ with
+$|J + J| \le K s$, the number of those for which no $T \subseteq J$ with $|T| \le 2^{15} x$
+leaves $J \setminus T$ inside an arithmetic progression with at most $K s / 2 + 2^{17} K x$ terms
+is at most $e^{-x}$ times the number of all of them.
+
+**Theorem 1.2** (`GivenDoubling.card_filter_not_exists_progression_le_mul`). Let
+$Y = \{1, \dots, n\}$, $\delta > 0$, $2 \le K$ and $C K (\log n)^3 \le s$ with
+$C = 2^{120} + (2^{18} / \delta)^6 + 16 / \delta^2$ (`GivenDoubling.Structure.C`). Among the $J$
+with $|J + J| \le K s$, the number of those for which no $T \subseteq J$ with $|T| \le \delta s$
+leaves $J \setminus T$ inside an arithmetic progression with at most $(1 + \delta) K s / 2$ terms
+is at most $\delta$ times the number of all of them.
+
+**Theorem 4.2** (`SumsetContainers.exists_family_card_le_exp_forall_exists_subset`). Let $m$ be a
+natural number and $0 < \varepsilon < 1/4$. There is a family of at most
+$\exp(2^{16} \varepsilon^{-2} \sqrt{m} (\log |Y|)^{3/2})$ pairs $(X, S)$ with $X \subseteq Y$,
+$S \subseteq Y + Y$ and $|S| \le m$ such that
+
+- either $|X| \le m / \log |Y|$ or at most $\varepsilon^2 |X|^2$ pairs of elements of $X$ have
+  their sum outside $S$;
+- whenever $J \subseteq Y$ and $J + J \subseteq I$ with $|I| \le m$, some pair has
+  $S \subseteq I$ and $J \subseteq X$.
+
+**Theorem 2.2** (`AsymmetricContainers.exists_forall_exists_fingerprint_subset`). Let `H` be a
+hypergraph (Mathlib's `Hypergraph`) on the disjoint union $V_0 \cup V_1$ of finite sets, whose
+edges have at most $r_0$ vertices in $V_0$ and exactly $r_1$ vertices in $V_1$. Let $R, q > 0$
+and $1 \le b \le \min(m, |V_1|)$, and suppose that every nonempty $T \subseteq V(H)$ lies in at
+most
+
+$$\frac{R \, b^{|T| - 1}}{m^{|T \cap V_0|} |V_1|^{|T \cap V_1|}} \, e(H)$$
+
+edges, times $m / q$ if $T$ meets $V_0$. Let $\delta = 2^{-(r_0 + r_1 + 1)(r_0 + r_1)} / R$
+(`AsymmetricContainers.delta`). Then there is a function $f$ such that every $I \subseteq V_0$
+with $|I| \le m$ and $J \subseteq V_1$, for which no edge is disjoint from $I$ and meets $V_1$
+inside $J$, has a fingerprint $S \subseteq (V_0 \setminus I) \cup J$ with $|S \cap V_0| \le r_0 b$
+and $|S \cap V_1| \le r_1 b$, whose container $f(S) \subseteq V(H)$ satisfies
+$f(S) \cap V_0 \subseteq I$, $J \subseteq f(S)$, and $|f(S) \cap V_0| \ge \delta q$ or
+$|f(S) \cap V_1| \le (1 - \delta) |V_1|$. If $S$ meets $V_0$ then $|f(S) \cap V_0| \ge \delta q$.
 
 `AsymmetricContainers.exists_forall_exists_fingerprint_subset_of_two_consts` is the same
-statement with `|A| ≥ δ₀ * q` or `|B| ≤ (1 - δ₁) * |V₁|`, where
+statement with $|f(S) \cap V_0| \ge \delta_0 q$ or $|f(S) \cap V_1| \le (1 - \delta_1) |V_1|$,
+where $\delta_0 = 2^{-((r_0 + r_1 - 1)(r_0 + r_1 + 2) + 1)} / R$ and
+$\delta_1 = 2^{-((r_1 - 1)(r_0 + r_1 + 2) + 1)} / R$. Both are at least $\delta$.
 
-- `δ₀ = 2 ^ (-((r₀ + r₁ - 1) * (r₀ + r₁ + 2) + 1)) / R` (`growConst`),
-- `δ₁ = 2 ^ (-((r₁ - 1) * (r₀ + r₁ + 2) + 1)) / R` (`shrinkConst`).
+**Theorem 3.1** (`PopularSums.mul_sub_le_sum_min_addConvolution`). Let $U$ and $V$ be finite
+subsets of an abelian group and $t$ a positive integer with $t \le |V| \le |U|$. Write $r(x)$ for
+the number of pairs $(u, v) \in U \times V$ with $u + v = x$ (`U.addConvolution V x`). Let
+$\alpha$ be such that $|W| \le \alpha$ for every finite set $W$ with $|W| \le |V|$ that generates a
+finite subgroup with at most $|U| + |V| - |W|$ elements. Then
 
-Both are at least `δ`.
+$$t (|U| + |V| - t - \alpha) \le \sum_x \min(r(x), t).$$
 
-[Solution.lean](Solution.lean) proves the three statements. [Challenge.lean](Challenge.lean)
-contains the same statements in terms of Mathlib, with `sorry` placeholders. The library and the
-solution contain no `sorry`, and the theorems depend on no axioms other than `propext`,
-`Classical.choice` and `Quot.sound`.
+**Theorem 1.1 of Mazur** (`PopularSums.exists_progression_of_sum_min_addConvolution_le`). Let $S$
+be a finite set of integers, $t$ a positive integer and $\delta \ge 0$ with
+$\delta |S| + 5 t \le |S| / 4$. Write $r(x)$ for the number of pairs $(a, b) \in S \times S$ with
+$a + b = x$. If $\sum_x \min(r(x), t) \le (2 + \delta) |S| t$, then all but at most $5 t / 2$
+elements of $S$ lie in an arithmetic progression with at most $(1 + 2 \delta) |S| + 6 t$ terms.
+Campos cites it as Theorem 3.3.
 
-## Proof and files
+**Containers for sumsets with distinct summands**
+(`DistinctSummands.exists_family_card_le_exp_forall_exists_subset`, Theorem 2.2 of Campos,
+Coulson, Serra and Wötzel). Let $Y_1$ and $Y_2$ be finite subsets of an abelian group,
+$n = |Y_1| + |Y_2|$, $m \ge 1$ and $0 < \varepsilon < 1/4$. There is a family of at most
+$\exp(2^{24} \varepsilon^{-2} \sqrt{m} (\log n)^{3/2})$ triples $(X_1, X_2, S)$ with
+$X_1 \subseteq Y_1$, $X_2 \subseteq Y_2$, $S \subseteq Y_1 + Y_2$ and $|S| \le m$ such that
 
-**The container lemma.** A hypergraph is a multiset of edges. The algorithm runs at most
-`r₀ + r₁` rounds; the first `r₁` remove a vertex of `V₁` from every edge they keep and the others
-a vertex of `V₀`. A round takes a vertex `v` of maximum degree in the hypergraph of available
-edges. For an independent pair `(I, J)`, the vertex is selected if it lies in `J` (in `V₀ \ I`
-for the later rounds) and rejected otherwise. When `v` is selected, the available edges through
-`v`, with `v` removed, are added to the link; `(I, J)` is independent in the link. In both cases
-the edges through `v` stop being available, and so do the edges containing a pair whose degree
-in the link reached half its bound. The round stops after `b` selections or when no edge is
-available, and the link is the hypergraph of the next round.
+- either $|X_1| \le m / \log n$ and $|X_2| \le m / \log n$, or at most
+  $\varepsilon^2 |X_1| |X_2|$ pairs in $X_1 \times X_2$ have their sum outside $S$;
+- whenever $A \subseteq Y_1$ and $B \subseteq Y_2$ have $m \le |A|^2 \log n$ and
+  $m \le |B|^2 \log n$, and $A + B \subseteq I$ with $|I| \le m$, some triple has
+  $S \subseteq I$, $A \subseteq X_1$ and $B \subseteq X_2$.
 
-Each selected vertex had maximum degree, so after `b` selections the degrees of the remaining
-available hypergraph are at most a `b`-th of the size of the link. Counting the edges that
-stopped being available shows that the link has many edges unless many vertices were rejected.
-The link of the last round would consist of empty edges, which no pair is independent of, so at
-some round the link has few edges. If that round removes vertices of `V₁`, the rejected vertices
-are at least `δ₁ * |V₁|` vertices of `V₁` outside `J`; otherwise they are at least `δ₀ * q`
-vertices of `I`. The fingerprint is the set of selected vertices, and running the algorithm with
-the fingerprint in place of `(I, J)` gives the same rounds, so the container depends only on the
-fingerprint.
+**The container lemma for hypergraphs with two uniform parts**
+(`AsymmetricContainers.exists_family_forall_exists_subset_of_two_parts`, the case of three parts
+of Theorem 2.1 of Campos, Coulson, Serra and Wötzel). Let `H` be a hypergraph on the disjoint
+union $V_0 \cup V_1 \cup V_2$ of finite sets, whose edges have at most $r_0$ vertices in $V_0$ and
+exactly one vertex in each of $V_1$ and $V_2$, with the degree condition of Theorem 2.2
+normalised by $|V_1|^{|T \cap V_1|} |V_2|^{|T \cap V_2|}$, and let
+$1 \le b \le \min(m, |V_1| |V_2|)$ and $\delta = 2^{-(r_0 + 3)(r_0 + 2)} / (4R)$. Then there is a
+family of at most $(|V_0| + 1)^{r_0 b} (2 |V_1| |V_2| + 1)^{2b}$ containers $C \subseteq V(H)$,
+each with $|C \cap V_0| \ge \delta q$, $|C \cap V_1| \le (1 - \delta) |V_1|$ or
+$|C \cap V_2| \le (1 - \delta) |V_2|$, such that every $I \subseteq V_0$ with $|I| \le m$,
+$J_1 \subseteq V_1$ and $J_2 \subseteq V_2$, for which no edge is disjoint from $I$ and meets
+$V_1$ inside $J_1$ and $V_2$ inside $J_2$, has a container with $C \cap V_0 \subseteq I$,
+$J_1 \subseteq C$ and $J_2 \subseteq C$.
 
-**Containers for sumsets.** For `A ⊆ Y + Y` and `B ⊆ Y`, the hypergraph has `V₀ = (Y + Y) \ A`,
-`V₁ = B`, and an edge `({a + b}, {a, b})` for distinct `a, b ∈ B` with `a + b ∉ A`. If `J ⊆ B`,
-`A ⊆ I` and `J + J ⊆ I`, then `(I \ A, J)` is independent. If more than `ε ^ 2 * |B| ^ 2` pairs
-of elements of `B` have their sum outside `A` and `|B| > m / log |Y|`, the container lemma with
-`r₀ = 1`, `r₁ = 2`, `R = 4 / ε ^ 2`, `q = m / log |Y|` and `b = ⌈√q⌉` gives at most
-`|Y| ^ (7 * b)` pairs `(B', A')` with `A ⊆ A'` and `B' ⊆ B`, where `A'` has `2 ^ (-13) * ε ^ 2 * q`
-more elements than `A` or `B'` has at most `(1 - 2 ^ (-8) * ε ^ 2) * |B|` elements. Starting from
-`(Y, ∅)` and repeating this, every pair reached after `(2 ^ 13 + 2 ^ 8) * ε⁻² * log |Y| + 1`
-steps has `|A| > m`, or `|B| ≤ m / log |Y|`, or few pairs with sum outside `A`. The pairs with
-`|A| ≤ m` form the family. This argument is used when `m > 2 ^ 20 * ε⁻² * log |Y|`; for smaller
-`m` the pairs `(J, J + J)` with `|J + J| ≤ m` form the family.
+[Challenge.lean](Challenge.lean) contains these twelve statements in terms of Mathlib, under the
+library names with a prime and with `sorry` placeholders, together with the definitions of
+`GivenDoubling.lambda`, `GivenDoubling.Count.C`, `GivenDoubling.Structure.C` and
+`AsymmetricContainers.delta`. [Solution.lean](Solution.lean) proves each statement by the
+library theorem. The library and the solution contain no `sorry`, and the theorems depend on no
+axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+
+The library also contains these forms of the results:
+
+| Declaration | Statement |
+| --- | --- |
+| `GivenDoubling.card_le_exp_log_mul_choose`, `GivenDoubling.card_le_exp_div_mul_choose` | Theorem 4.1 with $\log s$ and with $K / (K - 2)$ in place of $\lambda$ |
+| `GivenDoubling.card_not_almostInProgression_le`, `GivenDoubling.card_not_almostInProgression_le_mul` | Theorems 5.1 and 1.2 for the predicate `GivenDoubling.AlmostInProgression` |
+| `AsymmetricContainers.exists_container_of_fingerprint`, `AsymmetricContainers.exists_container_of_fingerprint'` | Theorem 2.2 for a finset of edges $(e_0, e_1)$ with $e_0 \subseteq V_0$ and $e_1 \subseteq V_1$, for any two types of vertices |
+| `AsymmetricContainers.exists_containers_of_two_parts` | The container lemma with two uniform parts for a finset of edges $(e_0, a, b)$ |
+| `PopularSums.card_le_of_card_filter_add_notMem_le` | Corollary 3.2 of Campos: if $\varepsilon \le 1/4$, $\varepsilon |B| \ge 1$ and at most $\varepsilon^2 |B|^2$ pairs of elements of $B$ have their sum outside $A$, then $|B| \le (1/2 + \varepsilon)(|A| + \beta)$ |
+| `PopularSums.exists_addSubgroup_card_filter_add_le` | Proposition 3.1 of Mazur |
+| `PopularSums.exists_image_intCast_sum_min_le` | Proposition 2.1 of Mazur |
+
+## Files
 
 | Files in `ContainersForSumsets/` | Contents |
 | --- | --- |
-| `Hypergraph/Round.lean` | Degrees, heavy pairs, one round of the algorithm |
-| `Hypergraph/RoundInvariant.lean` | Induction along the steps of a round |
-| `Hypergraph/RoundBasic.lean` | The selected and rejected vertices, the edges of the link, dependence on the selected vertices only |
-| `Hypergraph/RoundDegree.lean` | The degrees of the link (Lemma A.3) |
-| `Hypergraph/RoundAccounting.lean` | Where each edge of the hypergraph goes during a round |
-| `Hypergraph/RoundCount.lean` | The count of the edges removed in a round (Lemma A.4) |
-| `Hypergraph/Levels.lean` | The parameters, the degree bounds and the constants `δ₀`, `δ₁` |
-| `Hypergraph/LevelBounds.lean` | Identities and inequalities between the degree bounds |
-| `Hypergraph/Construction.lean` | The rounds, the fingerprint and the container |
-| `Hypergraph/LevelInvariant.lean` | Edge sizes, independence and degrees of the hypergraph before each round |
-| `Hypergraph/Progress.lean` | The algorithm stops, and rejects many vertices when it does |
-| `Hypergraph/Fingerprint.lean` | The fingerprint determines the container |
-| `Hypergraph/Containers.lean` | The asymmetric container lemma |
-| `Sumset/Hypergraph.lean` | The hypergraph of sums: edges, independence, degrees |
-| `Sumset/CardBounded.lean` | The number of subsets of bounded size |
-| `Sumset/Step.lean` | One step of the iteration for sumsets |
-| `Sumset/Numerics.lean` | The estimates for the size of the family |
-| `Sumset/SmallCase.lean` | Theorem 4.2 for `m ≤ 2 ^ 20 * ε⁻² * log \|Y\|` |
-| `Sumset/Iteration.lean` | Theorem 4.2 for larger `m` |
-| `Sumset/Containers.lean` | Theorem 4.2 |
+| `Constants.lean` | $\lambda$, the constants $C(\delta)$ and the constant $\delta$ of the asymmetric container lemma |
+| `Hypergraph/Round.lean`, `RoundInvariant.lean`, `RoundBasic.lean` | One round of the algorithm: degrees, heavy pairs, selected and rejected vertices, the link |
+| `Hypergraph/RoundDegree.lean`, `RoundAccounting.lean`, `RoundCount.lean` | The degrees of the link and the count of the edges removed in a round (Lemmas A.3 and A.4) |
+| `Hypergraph/Levels.lean`, `LevelBounds.lean` | The parameters, the degree bounds and the constants $\delta_0$, $\delta_1$ |
+| `Hypergraph/Construction.lean`, `LevelInvariant.lean`, `Progress.lean`, `Fingerprint.lean` | The rounds, the fingerprint and the container, and the facts that the algorithm stops with many rejected vertices and that the fingerprint determines the container |
+| `Hypergraph/Containers.lean` | The asymmetric container lemma for a finset of edges |
+| `Hypergraph/BlowUp.lean`, `TwoParts.lean` | The blow-up of a hypergraph with two uniform parts and the container lemma for it |
+| `Hypergraph/EdgeParts.lean` | The edges of a Mathlib hypergraph on disjoint parts as tuples of their parts |
+| `Hypergraph/HypergraphContainers.lean` | Theorem 2.2 and the container lemma with two uniform parts for Mathlib hypergraphs |
+| `Sumset/Hypergraph.lean`, `CardBounded.lean`, `Step.lean`, `Numerics.lean` | The hypergraph of sums, one step of the iteration and the estimates for the size of the family |
+| `Sumset/SmallCase.lean`, `Iteration.lean`, `Containers.lean` | Theorem 4.2 for small $m$, for large $m$, and in general |
+| `DistinctSummands/` | The same steps for the container theorem for $A + B$ |
+| `PopularSums/Convolution.lean`, `LowerBound/`, `LowerBound.lean` | Identities for representation counts and Theorem 3.1 |
+| `PopularSums/MissingSums/`, `MissingSums.lean` | Corollary 3.2 |
+| `PopularSums/NearSubgroup/`, `NearSubgroup.lean` | Lemma 3.2 and Proposition 3.1 of Mazur |
+| `PopularSums/NearProgression/`, `NearProgression.lean` | Proposition 2.1 and Theorem 1.1 of Mazur |
+| `GivenDoubling/Count/`, `Count.lean` | Ratios of binomial coefficients, the containers of the sets with given doubling, Theorem 4.1 |
+| `GivenDoubling/CountAsymptotic/`, `CountAsymptotic.lean` | Theorems 1.1 and 1.3 |
+| `GivenDoubling/AlmostInProgression.lean` | Sets that lie in a progression up to a few elements |
+| `GivenDoubling/Structure/`, `Structure.lean` | Theorem 5.1 |
+| `GivenDoubling/StructureAsymptotic.lean` | Theorem 1.2 |
 
-The paper states the container lemma for hypergraphs whose edges have at most `r₁` vertices in
-`V₁`. Its proof needs every edge to have a vertex in `V₁` while such vertices are being removed,
-so the formalization assumes exactly `r₁`; for sumsets this is why the edges `({2a}, {a})` are
-left out. The proof also gives a larger constant for the alternative on `B` than for the one on
-`A`, and Theorem 4.2 uses this to absorb the rounding of `b` into the constant `2 ^ 16`.
-[formalization.yaml](formalization.yaml) records these and the other differences from the
-paper, the scope, and the use of an AI coding agent.
+[formalization.yaml](formalization.yaml) records the sources, the differences from them, the
+scope, and the use of AI coding agents.
+
+## Verification
+
+`Challenge.lean` imports only Mathlib. It states the definitions `GivenDoubling.lambda`,
+`GivenDoubling.Count.C`, `GivenDoubling.Structure.C` and `AsymmetricContainers.delta`, in the same
+order as `ContainersForSumsets/Constants.lean`, and the twelve theorems above with a prime and
+with `sorry`. `comparator.json` names these twelve theorems, `Challenge` and `Solution` as the
+modules to compare, and `propext`, `Classical.choice` and `Quot.sound` as the permitted axioms.
 
 ## Build
 

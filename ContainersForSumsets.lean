@@ -5,9 +5,36 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import ContainersForSumsets.Constants
+public import ContainersForSumsets.DistinctSummands.Containers
+public import ContainersForSumsets.DistinctSummands.Hypergraph
+public import ContainersForSumsets.DistinctSummands.Iteration
+public import ContainersForSumsets.DistinctSummands.Numerics
+public import ContainersForSumsets.DistinctSummands.SmallCase
+public import ContainersForSumsets.DistinctSummands.Step
+public import ContainersForSumsets.GivenDoubling.AlmostInProgression
+public import ContainersForSumsets.GivenDoubling.Count
+public import ContainersForSumsets.GivenDoubling.Count.Choose
+public import ContainersForSumsets.GivenDoubling.Count.Container
+public import ContainersForSumsets.GivenDoubling.Count.Parameters
+public import ContainersForSumsets.GivenDoubling.CountAsymptotic
+public import ContainersForSumsets.GivenDoubling.CountAsymptotic.ChooseRatio
+public import ContainersForSumsets.GivenDoubling.CountAsymptotic.ErrorTerm
+public import ContainersForSumsets.GivenDoubling.CountAsymptotic.Numerics
+public import ContainersForSumsets.GivenDoubling.Structure
+public import ContainersForSumsets.GivenDoubling.Structure.Choose
+public import ContainersForSumsets.GivenDoubling.Structure.Container
+public import ContainersForSumsets.GivenDoubling.Structure.Intersection
+public import ContainersForSumsets.GivenDoubling.Structure.Interval
+public import ContainersForSumsets.GivenDoubling.Structure.LargeContainer
+public import ContainersForSumsets.GivenDoubling.Structure.Parameters
+public import ContainersForSumsets.GivenDoubling.StructureAsymptotic
+public import ContainersForSumsets.Hypergraph.BlowUp
 public import ContainersForSumsets.Hypergraph.Construction
 public import ContainersForSumsets.Hypergraph.Containers
+public import ContainersForSumsets.Hypergraph.EdgeParts
 public import ContainersForSumsets.Hypergraph.Fingerprint
+public import ContainersForSumsets.Hypergraph.HypergraphContainers
 public import ContainersForSumsets.Hypergraph.LevelBounds
 public import ContainersForSumsets.Hypergraph.LevelInvariant
 public import ContainersForSumsets.Hypergraph.Levels
@@ -18,6 +45,22 @@ public import ContainersForSumsets.Hypergraph.RoundBasic
 public import ContainersForSumsets.Hypergraph.RoundCount
 public import ContainersForSumsets.Hypergraph.RoundDegree
 public import ContainersForSumsets.Hypergraph.RoundInvariant
+public import ContainersForSumsets.Hypergraph.TwoParts
+public import ContainersForSumsets.PopularSums.Convolution
+public import ContainersForSumsets.PopularSums.LowerBound
+public import ContainersForSumsets.PopularSums.LowerBound.Invariant
+public import ContainersForSumsets.PopularSums.LowerBound.Transform
+public import ContainersForSumsets.PopularSums.MissingSums
+public import ContainersForSumsets.PopularSums.MissingSums.Numerics
+public import ContainersForSumsets.PopularSums.NearProgression
+public import ContainersForSumsets.PopularSums.NearProgression.Endpoints
+public import ContainersForSumsets.PopularSums.NearProgression.Parts
+public import ContainersForSumsets.PopularSums.NearProgression.Unwrap
+public import ContainersForSumsets.PopularSums.NearProgression.Wrap
+public import ContainersForSumsets.PopularSums.NearSubgroup
+public import ContainersForSumsets.PopularSums.NearSubgroup.Coset
+public import ContainersForSumsets.PopularSums.NearSubgroup.Subgroup
+public import ContainersForSumsets.PopularSums.NearSubgroup.Truncation
 public import ContainersForSumsets.Sumset.CardBounded
 public import ContainersForSumsets.Sumset.Containers
 public import ContainersForSumsets.Sumset.Hypergraph
@@ -25,5 +68,7 @@ public import ContainersForSumsets.Sumset.Iteration
 public import ContainersForSumsets.Sumset.Numerics
 public import ContainersForSumsets.Sumset.SmallCase
 public import ContainersForSumsets.Sumset.Step
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Positivity.Finset
 
 /-! # Containers for sumsets -/

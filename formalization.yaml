@@ -4,35 +4,66 @@ version: "v0.4"
 project:
   name: "Containers for sumsets"
   description: >-
-    Lean 4 formalization of the container theorem for sumsets of Campos: for a finite subset Y
-    of an abelian group there is a family of at most exp(2^16 ε^-2 √m (log |Y|)^(3/2)) pairs
-    (X, S) such that every J ⊆ Y with J + J ⊆ I and |I| ≤ m has J ⊆ X and S ⊆ I for some pair,
-    and in each pair either |X| ≤ m / log |Y| or at most ε^2 |X|^2 pairs of elements of X have
-    their sum outside S. The proof uses a variant of the asymmetric container lemma of Morris,
-    Samotij and Saxton, which is also formalized.
+    Lean 4 formalization of the results of Campos on the number of sets with a given doubling
+    constant. For a finite subset Y of an abelian group and 2 ≤ K < 2^-36 s / (log |Y|)^3, the
+    number of J ⊆ Y with |J| = s and |J + J| ≤ K s is at most
+    exp(2^9 λ K^(1/6) s^(5/6) √(log |Y|)) times the binomial coefficient of ⌊(K s + β)/2⌋ and
+    s, where β bounds the sizes of the small finite subgroups; for the integers this gives the
+    bound conjectured by Alon, Balogh, Morris and Samotij when K (log n)^3 / s is small.
+    Almost all such subsets of {1, ..., n} are close to an arithmetic progression with about
+    K s / 2 terms. The formalization includes the container theorem for sumsets, the variant
+    of the asymmetric container lemma of Morris, Samotij and Saxton, the lower bound for
+    popular sums, the structure theorem of Mazur for sets of integers with few popular sums,
+    and the container theorem of Campos, Coulson, Serra and Wötzel for sumsets A + B of two
+    sets.
   authors:
-    - name: "Gabriel Dahia"
-      github: "gdahia"
+    - "Gabriel Dahia"
   license: "Apache-2.0"
   responsible_maintainers:
-    - name: "Gabriel Dahia"
-      github: "gdahia"
+    - "Gabriel Dahia"
 
 classification:
   arxiv: ["math.CO", "math.NT"]
-  msc2020: ["11B13", "11P70", "05C65", "05D40"]
+  msc2020: ["11B13", "11P70", "11B30", "05C65", "05D40"]
 
 sources:
   - title: "On the number of sets with a given doubling constant"
     authors:
       - "Marcelo Campos"
-    id: "arXiv:1811.05793"
-    type: "article"
+    id: "https://arxiv.org/abs/1811.05793"
+    type: "paper"
     location: "https://arxiv.org/abs/1811.05793"
     relationship: "formalizes"
     note: >-
-      Theorem 4.2 and Theorem 2.2, the latter with the proof of the appendix. See
-      fidelity.divergences for the differences from the paper.
+      Theorems 1.1, 1.2, 1.3, 2.2, 3.1, 4.1, 4.2 and 5.1, and Corollary 3.2 in a modified
+      form. See fidelity.divergences for the differences from the paper.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "A structure theorem for sets of small popular doubling"
+    authors:
+      - "Przemysław Mazur"
+    id: "https://arxiv.org/abs/1506.00445"
+    type: "paper"
+    location: "https://arxiv.org/abs/1506.00445"
+    relationship: "formalizes"
+    note: >-
+      Theorem 1.1, with Propositions 2.1 and 3.1, for an integer parameter t. The paper of
+      Campos cites it as Theorem 3.3. The other results of the paper are not formalized.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "The typical approximate structure of sets with bounded sumset"
+    authors:
+      - "Marcelo Campos"
+      - "Matthew Coulson"
+      - "Oriol Serra"
+      - "Maximilian Wötzel"
+    id: "https://arxiv.org/abs/2108.06253"
+    type: "paper"
+    location: "https://arxiv.org/abs/2108.06253"
+    relationship: "formalizes"
+    note: >-
+      Theorem 2.2 for abelian groups, and Theorem 2.1 for three parts, by a different proof.
+      See fidelity.divergences. The other results of the paper are not formalized.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "An asymmetric container lemma and the structure of graphs with no induced 4-cycle"
@@ -40,50 +71,70 @@ sources:
       - "Robert Morris"
       - "Wojciech Samotij"
       - "David Saxton"
-    id: "arXiv:1806.03706"
-    type: "article"
+    id: "https://arxiv.org/abs/1806.03706"
+    type: "paper"
     location: "https://arxiv.org/abs/1806.03706"
     relationship: "background"
     note: >-
       The source of the algorithm. The formalization follows the version in the appendix of
       the paper of Campos.
+    license: "unknown"
+    author_endorsement: "not-contacted"
 
 related_formalizations:
-  - id: "https://github.com/gdahia/CountingSetsWithGivenDoublingViaDimension"
-    relationship: "other"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
     note: >-
-      Uses Theorem 4.2 for subsets of ℤ^d, where it was a hypothesis before this project.
+      The statements use Mathlib's hypergraphs, pointwise sums of finite sets, the
+      convolution Finset.addConvolution, subgroups and binomial coefficients. The proofs use
+      its finite combinatorics, ZMod n and real analysis. Mathlib has no container lemma.
 
 status:
   scope: >-
-    Theorem 4.2 for a finite subset of an arbitrary abelian group, and Theorem 2.2 for
-    hypergraphs whose edges have at most r₀ vertices in V₀ and exactly r₁ vertices in V₁. The
-    counting theorems of the paper, the supersaturation results and the results on the typical
-    structure are not formalized. The sorry counts below refer to the library and
-    Solution.lean; Challenge.lean contains three statement placeholders.
+    Theorems 1.1, 1.2, 1.3, 4.1 and 5.1 of Campos, with Theorem 4.2 for a finite subset of an
+    arbitrary abelian group, Theorem 2.2 for hypergraphs whose edges have at most r₀ vertices
+    in V₀ and exactly r₁ vertices in V₁, Theorem 3.1, and a form of Corollary 3.2; Theorem 1.1
+    of Mazur, with his Propositions 2.1 and 3.1; Theorem 2.2 of Campos, Coulson, Serra and
+    Wötzel for abelian groups and the case of three parts of their Theorem 2.1. Not
+    formalized: the lower bound for large K in the appendix of the paper of Campos and the
+    constructions showing that Theorem 1.3 is sharp, Corollary 3.4 as a separate statement,
+    the results of Mazur on random sets, and the other results of Campos, Coulson, Serra and
+    Wötzel. Challenge.lean states the twelve theorems listed under alignment and the four
+    definitions GivenDoubling.lambda, GivenDoubling.Count.C, GivenDoubling.Structure.C and
+    AsymmetricContainers.delta. The sorry counts refer to the library and Solution.lean;
+    Challenge.lean has one placeholder for each of its twelve theorems.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
 
 automation:
   methods:
     - method: "agent"
       models: ["Claude Opus 5.5"]
       framework: "Claude Code"
-      tool_setup: "Lean 4, Mathlib, shell, the arXiv source of the paper."
+      tool_setup: "Lean 4, Mathlib, shell, the arXiv sources of the three papers."
       cost:
-        wall_time: "one session"
+        wall_time: "not tracked"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
         One instruction to prove the container theorem for sumsets in a separate repository
-        in the style of the author's other formalizations. The agent fixed the definitions,
-        the statements and the informal proofs, including the changes listed under
-        fidelity.divergences, and delegated the proofs of the modules to subagents.
+        in the style of the author's other formalizations, a later one to prove the main
+        results of the paper there, and a third to prove the container theorem for A + B
+        there, generalising the existing proof. The agent fixed the definitions, the
+        statements and the informal proofs, including the changes listed under
+        fidelity.divergences, and delegated the proofs of the modules to subagents. Later,
+        one instruction to adjust the project to the author's standards for Lean
+        formalizations and Palomar submissions.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. Every proof is checked by Lean. The
-    solution theorems use propext, Classical.choice and Quot.sound only.
+    solution theorems use propext, Classical.choice and Quot.sound only. In the last session
+    the agent updated Lean and Mathlib to v4.35.0, had subagents rewrite the proofs and
+    docstrings of the library in Mathlib style without changing its mathematics, stated the
+    asymmetric container lemmas for Mathlib hypergraphs and derived them from the existing
+    proofs, replaced the existential constants of Theorems 1.1, 1.2 and 1.3 by explicit
+    definitions, and rewrote Challenge.lean, Solution.lean and this file.
 
 fidelity:
   divergences: >-
@@ -92,59 +143,149 @@ fidelity:
     maximum degree of a vertex of V₁, which needs every edge to have a vertex in V₁, and this
     can fail after a round of the algorithm if the edges have different numbers of vertices
     in V₁. The formalization assumes that every edge has exactly r₁ vertices in V₁ and at
-    most r₀ in V₀. Hypergraphs in the algorithm are multisets of edges, as in the paper. The
-    functions f and g of the paper appear as a function f and, for each independent pair, a
-    fingerprint S; the pair (I, J) need not satisfy I ⊆ V₀. The parameter q is a positive
-    real number and the case r₀ = r₁ = 0 is allowed. The degree bounds Δ of the appendix,
-    defined there by a recursion, are replaced by the closed formula
-    2^s (b/|V₁|)^min(s, r₁) (b/m)^(s - r₁) times the assumed bound, for the hypergraph before
-    round s. A pair is removed in the cleanup step when its degree in the new hypergraph is
-    positive and at least half its bound. The container of a round that removes vertices of V₀
-    is (W, V₁), where the paper writes (W, ∅).
+    most r₀ in V₀. The hypergraph H is a Mathlib hypergraph whose vertex set is the disjoint
+    union of two finite sets V₀ and V₁, and the degree condition is stated for every
+    nonempty T ⊆ V(H). The functions f and g of the paper appear as a function f from sets to
+    sets and, for each independent pair (I, J) with I ⊆ V₀ and J ⊆ V₁, a fingerprint
+    S ⊆ (V₀ \ I) ∪ J; the container f(S) is one set, whose parts in V₀ and V₁ play the roles
+    of the two sets of the paper. The parameter q is a positive real number and the case
+    r₀ = r₁ = 0 is allowed. The constant δ = 2^(-(r₀ + r₁ + 1)(r₀ + r₁)) / R is the definition
+    AsymmetricContainers.delta. A second statement has the constants
+    δ₀ = 2^(-((r₀ + r₁ - 1)(r₀ + r₁ + 2) + 1)) / R for the alternative on V₀ and
+    δ₁ = 2^(-((r₁ - 1)(r₀ + r₁ + 2) + 1)) / R for the alternative on V₁, both at least δ.
 
-    The proof gives the constants δ₀ = 2^(-((r₀ + r₁ - 1)(r₀ + r₁ + 2) + 1)) / R for the
-    alternative |A| ≥ δ₀ q and δ₁ = 2^(-((r₁ - 1)(r₀ + r₁ + 2) + 1)) / R for the alternative
-    |B| ≤ (1 - δ₁)|V₁|. Both are at least the constant δ = 2^(-(r₀ + r₁ + 1)(r₀ + r₁)) / R of
-    the paper, and the statement with δ is derived from the one with δ₀ and δ₁.
+    Theorem 4.2. The statement is the paper's, for a finite subset Y of an abelian group with
+    |Y| in place of n, without the hypothesis m ≥ (log n)^2, and without requiring
+    I ⊆ Y + Y.
 
-    Theorem 4.2. The statement is the paper's, without the hypothesis m ≥ (log n)^2 and
-    without requiring I ⊆ Y + Y. The hypergraph has an edge ({a + b}, {a, b}) only for
-    distinct a and b, so that every edge has two vertices in V₁; the paper also has the edges
-    ({2a}, {a}). The container lemma is applied with R = 4 / ε^2 instead of 2 / ε^2, with
-    b = ⌈√(m / log n)⌉ and q = m / log n. The paper bounds the depth of the tree by
-    2^14 ε^-2 log n and the number of children by n^(4b), and does not round b. The
-    formalization bounds the number of children by n^(7b) and uses that δ₁ = 2^-8 ε^2 is
-    larger than δ₀ = 2^-13 ε^2, so that the depth is at most (2^13 + 2^8) ε^-2 log n + 1; this
-    leaves room for the rounding and gives the constant 2^16 of the paper. When
-    m ≤ 2^20 ε^-2 log n the family consists of the pairs (J, J + J) with |J + J| ≤ m, and the
-    iteration is used only for larger m.
+    Theorem 3.1. The quantity α(U, V) of the paper is the largest size of a set W with
+    |W| ≤ |V| that generates a subgroup with at most |U| + |V| - |W| elements. The statement
+    takes any natural number α that bounds the size of all such W. The inequality is stated
+    in the integers and the sum runs over U + V.
+
+    Corollary 3.2. The paper asserts at least ε^2 |B|^2 pairs with sum outside A when
+    |B| ≥ (1/2 + ε)(|A| + β), for ε < 1/2, and proves it by applying Theorem 3.1 with
+    t = ε |B|, which need not be an integer; it is then used against a container that has at
+    most ε^2 |B|^2 such pairs, so that neither inequality is strict. The formalization proves
+    the form that is used: if ε ≤ 1/4, ε |B| ≥ 1 and at most ε^2 |B|^2 pairs have their sum
+    outside A, then |B| ≤ (1/2 + ε)(|A| + β). This statement is in the library
+    (PopularSums.card_le_of_card_filter_add_notMem_le) and not in Challenge.lean.
+
+    The function β of the paper, the largest size of a subgroup with at most a given number
+    of elements, does not appear. Every statement takes a natural number β such that every
+    finite subgroup with at most the given number of elements has at most β elements; the
+    bounds are increasing in β, so this is the same statement.
+
+    Theorem 4.1. The paper writes a binomial coefficient with upper argument (K s + β)/2,
+    which need not be an integer; the formalization has ⌊(K s + β)/2⌋. The factor
+    λ = min{K/(K - 2), log s} is the definition GivenDoubling.lambda, which is log s at
+    K = 2. The hypothesis is 2^36 K (log n)^3 < s.
+
+    Theorems 1.1 and 1.3. The paper states them for K = o(s / (log n)^3) with a factor
+    2^o(s), and with β evaluated at (1 + o(1)) K s. The formalization states: for δ > 0, the
+    bound holds with the factor 2^(δ s), and β bounding the subgroups with at most
+    (1 + δ) K s elements, whenever 2 ≤ K and C K (log n)^3 ≤ s, for the explicit constant
+    C = 2^38 + 2 (2^9/θ^3)^6 + 8/θ^2 + 2^7/δ^2 with θ = min(δ, 1)/32
+    (GivenDoubling.Count.C). Theorem 1.1 is stated for an arbitrary finite set Y of integers
+    in place of {1, ..., n}, with the binomial coefficient of ⌊K s / 2⌋ and s.
+
+    Theorems 5.1 and 1.2. The probability statements are counting statements: the number of
+    sets that are not close to a progression is at most exp(-x), respectively δ, times the
+    number of all sets with the given size and doubling, x = K^(1/6) s^(5/6) √(log n). An
+    arithmetic progression with at most L terms is the image of {0, ..., L - 1} under
+    i ↦ a + i d, for integers a and d. Theorem 1.2 is stated for 2 ≤ K and C K (log n)^3 ≤ s
+    with the explicit constant C = 2^120 + (2^18/δ)^6 + 16/δ^2 (GivenDoubling.Structure.C),
+    in place of K = o(s / (log n)^3).
+
+    Mazur's theorem. Theorem 1.1 of Mazur is stated for δ ≥ 0, with the hypothesis
+    δ + 5t/N ≤ 1/4 written as δ N + 5 t ≤ N/4, and it implies the form quoted by Campos as
+    Theorem 3.3. Proposition 3.1 of Mazur, which is in the library and not in
+    Challenge.lean, is stated for an integer t, and its conclusion gives sets A' ⊆ A and
+    B' ⊆ B with |A'| + |B'| ≤ t outside of which A and B lie in the two cosets.
+
+    Containers for A + B. Campos, Coulson, Serra and Wötzel state Theorem 2.2 for subsets
+    F₁, F₂ of a group with |F₁| = |F₂| = n and for sets of sizes s₁ ≤ s₂ with
+    log n ≤ s₂ ≤ m ≤ s₁² log n. The Lean statement is for finite subsets Y₁, Y₂ of an abelian
+    group, with n = |Y₁| + |Y₂| inside the logarithm, m ≥ 1, 0 < ε < 1/4, and all pairs A, B
+    with m ≤ |A|² log n and m ≤ |B|² log n at once. The constant is 2^24 where the paper has
+    2^20. The sets A, B need not have prescribed sizes, and the family covers every I ⊇ A + B
+    with |I| ≤ m. The first alternative for a triple is |X₁| log n ≤ m and |X₂| log n ≤ m.
+
+    Theorem 2.1 of Campos, Coulson, Serra and Wötzel. Only the case of three parts is
+    formalized, for a Mathlib hypergraph on the disjoint union of finite sets V₀, V₁, V₂
+    whose edges have at most r₀ vertices in V₀ and exactly one in each of V₁ and V₂. The
+    statement has δ = 2^(-(r₀+3)(r₀+2)) / (4R), assumes b ≤ |V₁| |V₂| instead of
+    b ≤ min(|V₁|, |V₂|), and gives a family of at most
+    (|V₀| + 1)^(r₀ b) (2 |V₁| |V₂| + 1)^(2b) containers instead of the functions f and g
+    with fingerprints in the original vertex sets.
 
 review:
-  status: "not reviewed"
+  status: "unchecked"
   reviewers: []
-  notes: >-
-    No independent mathematical or formalization review. lake comparator, run on macOS on
-    10 October 2026 without its sandbox, accepts the solution with Lean's kernel, nanoda and
-    con-ron. scripts/verify-comparator.sh, which runs it in the sandbox, needs Linux and has
-    not been run.
+  notes: "Unreviewed"
 
 alignment:
-  namespace: "SumsetContainers"
+  namespace: "GivenDoubling"
   statements:
+    - source: "Theorem 1.1"
+      lean: "GivenDoubling.card_filter_le_two_pow_mul_choose_int'"
+      module: "Challenge"
+      status: "proved"
+      note: "With the explicit constant GivenDoubling.Count.C, for any finite set of integers."
+    - source: "Theorem 1.2"
+      lean: "GivenDoubling.card_filter_not_exists_progression_le_mul'"
+      module: "Challenge"
+      status: "proved"
+      note: "With the explicit constant GivenDoubling.Structure.C."
+    - source: "Theorem 1.3"
+      lean: "GivenDoubling.card_filter_le_two_pow_mul_choose'"
+      module: "Challenge"
+      status: "proved"
+      note: "With the explicit constant GivenDoubling.Count.C, in any abelian group."
+    - source: "Theorem 4.1"
+      lean: "GivenDoubling.card_filter_le_exp_mul_choose'"
+      module: "Challenge"
+      status: "proved"
+      note: "With the upper argument of the binomial coefficient rounded down."
+    - source: "Theorem 5.1"
+      lean: "GivenDoubling.card_filter_not_exists_progression_le_exp_mul'"
+      module: "Challenge"
+      status: "proved"
+      note: "As a counting statement."
     - source: "Theorem 4.2"
-      lean: "SumsetContainers.exists_family_card_le_exp_forall_exists_subset"
+      lean: "SumsetContainers.exists_family_card_le_exp_forall_exists_subset'"
       module: "Challenge"
       status: "proved"
       note: "For every m, in any abelian group."
     - source: "Theorem 2.2"
-      lean: "AsymmetricContainers.exists_forall_exists_fingerprint_subset"
+      lean: "AsymmetricContainers.exists_forall_exists_fingerprint_subset'"
       module: "Challenge"
       status: "proved"
-      note: "For hypergraphs whose edges have exactly r₁ vertices in V₁."
+      note: "For Mathlib hypergraphs whose edges have exactly r₁ vertices in V₁."
     - source: "Theorem 2.2, with two constants"
-      lean: "AsymmetricContainers.exists_forall_exists_fingerprint_subset_of_two_consts"
+      lean: "AsymmetricContainers.exists_forall_exists_fingerprint_subset_of_two_consts'"
       module: "Challenge"
       status: "proved"
       note: "The form used in the proof of Theorem 4.2."
+    - source: "Theorem 3.1"
+      lean: "PopularSums.mul_sub_le_sum_min_addConvolution'"
+      module: "Challenge"
+      status: "proved"
+      note: "For any bound α."
+    - source: "Theorem 3.3 (Mazur, Theorem 1.1)"
+      lean: "PopularSums.exists_progression_of_sum_min_addConvolution_le'"
+      module: "Challenge"
+      status: "proved"
+      note: "The statement of Mazur's paper."
+    - source: "Campos, Coulson, Serra and Wötzel, Theorem 2.2"
+      lean: "DistinctSummands.exists_family_card_le_exp_forall_exists_subset'"
+      module: "Challenge"
+      status: "proved"
+      note: "For abelian groups, with the constant 2^24."
+    - source: "Campos, Coulson, Serra and Wötzel, Theorem 2.1, three parts"
+      lean: "AsymmetricContainers.exists_family_forall_exists_subset_of_two_parts'"
+      module: "Challenge"
+      status: "proved"
+      note: "For Mathlib hypergraphs, with a family of containers in place of fingerprints."
 
 acknowledgements: "Lean 4 and Mathlib; the Palomar registry template."

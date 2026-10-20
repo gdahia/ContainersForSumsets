@@ -12,9 +12,9 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # The fingerprint determines the container
 
-The fingerprint of the algorithm with selection sets `F` is contained in `F`, has at most
-`r₀ * b` and `r₁ * b` elements, and the algorithm with the fingerprint as selection sets
-produces the same container.
+The fingerprint $(S_0, S_1)$ of the algorithm with selection sets $F_0$ and $F_1$ satisfies
+$S_0 \subseteq F_0$, $S_1 \subseteq F_1$, $|S_0| \le r_0 b$ and $|S_1| \le r_1 b$, and the
+algorithm with the fingerprint as selection sets produces the same container.
 -/
 
 public section
@@ -24,49 +24,51 @@ open Finset
 namespace AsymmetricContainers
 
 variable {α β : Type*} [DecidableEq α] [DecidableEq β] {P : Params}
-  {H : Multiset (Finset α × Finset β)} {F : Finset α × Finset β}
+  {H : Multiset (Finset α × Finset β)} {F₀ : Finset α} {F₁ : Finset β} {s : ℕ}
 
-lemma fingerprint_fst_subset : (fingerprint P H F).1 ⊆ F.1 :=
+lemma fingerprint₀_subset : fingerprint₀ P H F₀ F₁ ⊆ F₀ :=
   biUnion_subset.2 fun _ _ ↦ run_sel_subset
 
-lemma fingerprint_snd_subset : (fingerprint P H F).2 ⊆ F.2 :=
+lemma fingerprint₁_subset : fingerprint₁ P H F₀ F₁ ⊆ F₁ :=
   biUnion_subset.2 fun _ _ ↦ run_sel_subset
 
-lemma card_fingerprint_fst_le (h : stopIdx P H F < P.r₀ + P.r₁) :
-    #(fingerprint P H F).1 ≤ P.r₀ * P.b := by
+lemma card_fingerprint₀_le (h : stopRound P H F₀ F₁ < P.r₀ + P.r₁) :
+    #(fingerprint₀ P H F₀ F₁) ≤ P.r₀ * P.b := by
   refine (card_biUnion_le_card_mul _ _ _ fun _ _ ↦ card_run_sel_le).trans ?_
   rw [Nat.card_Ico]
   exact Nat.mul_le_mul_right _ (by grind)
 
-lemma card_fingerprint_snd_le : #(fingerprint P H F).2 ≤ P.r₁ * P.b := by
+lemma card_fingerprint₁_le : #(fingerprint₁ P H F₀ F₁) ≤ P.r₁ * P.b := by
   refine (card_biUnion_le_card_mul _ _ _ fun _ _ ↦ card_run_sel_le).trans ?_
   rw [card_range]
   exact Nat.mul_le_mul_right _ (min_le_right _ _)
 
-lemma le_stopIdx_of_fingerprint_fst_nonempty (h : (fingerprint P H F).1.Nonempty) :
-    P.r₁ ≤ stopIdx P H F := by
+lemma le_stopRound_of_fingerprint₀_nonempty (h : (fingerprint₀ P H F₀ F₁).Nonempty) :
+    P.r₁ ≤ stopRound P H F₀ F₁ := by
   obtain ⟨v, hv⟩ := h
   obtain ⟨s, hs, -⟩ := mem_biUnion.1 hv
   grind
 
-private lemma round₁_fingerprint_of_level {s : ℕ}
-    (hl : level P H (fingerprint P H F) s = level P H F s) (hs : s ≤ stopIdx P H F)
-    (hlt : s < P.r₁) : round₁ P H (fingerprint P H F) s = round₁ P H F s := by
+private lemma round₁_fingerprint_of_level
+    (hl : level P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) s = level P H F₀ F₁ s)
+    (hs : s ≤ stopRound P H F₀ F₁) (hlt : s < P.r₁) :
+    round₁ P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) s = round₁ P H F₀ F₁ s := by
   rw [round₁, hl]
-  exact run_eq_of_subset fingerprint_snd_subset
-    (subset_biUnion_of_mem (fun s ↦ (round₁ P H F s).sel) (by grind))
+  exact run_eq_of_subset fingerprint₁_subset
+    (subset_biUnion_of_mem (fun s ↦ (round₁ P H F₀ F₁ s).sel) (by grind))
 
-private lemma round₀_fingerprint_of_level {s : ℕ}
-    (hl : level P H (fingerprint P H F) s = level P H F s) (hs : s ≤ stopIdx P H F)
-    (hle : P.r₁ ≤ s) : round₀ P H (fingerprint P H F) s = round₀ P H F s := by
+private lemma round₀_fingerprint_of_level
+    (hl : level P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) s = level P H F₀ F₁ s)
+    (hs : s ≤ stopRound P H F₀ F₁) (hle : P.r₁ ≤ s) :
+    round₀ P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) s = round₀ P H F₀ F₁ s := by
   rw [round₀, hl]
-  exact run_eq_of_subset fingerprint_fst_subset
-    (subset_biUnion_of_mem (fun s ↦ (round₀ P H F s).sel) (by grind))
+  exact run_eq_of_subset fingerprint₀_subset
+    (subset_biUnion_of_mem (fun s ↦ (round₀ P H F₀ F₁ s).sel) (by grind))
 
 /-- Up to the round after the one at which the algorithm stops, the hypergraphs of the algorithm
 with the fingerprint as selection sets are those of the original algorithm. -/
-private lemma level_fingerprint {s : ℕ} (hs : s ≤ stopIdx P H F + 1) :
-    level P H (fingerprint P H F) s = level P H F s := by
+private lemma level_fingerprint (hs : s ≤ stopRound P H F₀ F₁ + 1) :
+    level P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) s = level P H F₀ F₁ s := by
   induction s with
   | zero => rfl
   | succ s ih =>
@@ -76,40 +78,44 @@ private lemma level_fingerprint {s : ℕ} (hs : s ≤ stopIdx P H F + 1) :
     · rw [level_succ_of_le hle, level_succ_of_le hle,
         round₀_fingerprint_of_level (ih (by grind)) (by grind) hle]
 
-private lemma round₁_fingerprint {s : ℕ} (hs : s ≤ stopIdx P H F) (hlt : s < P.r₁) :
-    round₁ P H (fingerprint P H F) s = round₁ P H F s :=
+private lemma round₁_fingerprint (hs : s ≤ stopRound P H F₀ F₁) (hlt : s < P.r₁) :
+    round₁ P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) s = round₁ P H F₀ F₁ s :=
   round₁_fingerprint_of_level (level_fingerprint (by grind)) hs hlt
 
-private lemma round₀_fingerprint {s : ℕ} (hs : s ≤ stopIdx P H F) (hle : P.r₁ ≤ s) :
-    round₀ P H (fingerprint P H F) s = round₀ P H F s :=
+private lemma round₀_fingerprint (hs : s ≤ stopRound P H F₀ F₁) (hle : P.r₁ ≤ s) :
+    round₀ P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) s = round₀ P H F₀ F₁ s :=
   round₀_fingerprint_of_level (level_fingerprint (by grind)) hs hle
 
-private lemma stops_fingerprint_iff {s : ℕ} (hs : s ≤ stopIdx P H F) :
-    Stops P H (fingerprint P H F) s ↔ Stops P H F s := by
+private lemma stops_fingerprint_iff (hs : s ≤ stopRound P H F₀ F₁) :
+    Stops P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) s ↔ Stops P H F₀ F₁ s := by
   rw [Stops, Stops, level_fingerprint (by grind)]
 
-/-- If the algorithm stops, `stopIdx` is the first round at which it does. -/
-private lemma stopIdx_eq_iff (h : ∃ s, Stops P H F s) {n : ℕ} :
-    stopIdx P H F = n ↔ Stops P H F n ∧ ∀ k < n, ¬Stops P H F k := by
-  classical
-  rw [stopIdx, dite_eq_left h]
-  exact Nat.find_eq_iff h
-
 /-- The algorithm run with its own fingerprint as selection sets stops at the same round. -/
-private lemma stopIdx_fingerprint (h : ∃ s, Stops P H F s) :
-    stopIdx P H (fingerprint P H F) = stopIdx P H F := by
-  have hF := (stopIdx_eq_iff h).1 rfl
-  have hS := (stops_fingerprint_iff le_rfl).2 hF.1
-  exact (stopIdx_eq_iff ⟨_, hS⟩).2
-    ⟨hS, fun k hk hk' ↦ hF.2 k hk ((stops_fingerprint_iff hk.le).1 hk')⟩
+private lemma stopRound_fingerprint (h : ∃ s, Stops P H F₀ F₁ s) :
+    stopRound P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) = stopRound P H F₀ F₁ := by
+  have hS := (stops_fingerprint_iff le_rfl).2 (stops_stopRound h)
+  refine (stopRound_le hS).antisymm (not_lt.1 ?_)
+  intro hlt
+  exact not_stops_of_lt_stopRound hlt
+    ((stops_fingerprint_iff hlt.le).1 (stops_stopRound ⟨_, hS⟩))
 
-/-- The algorithm run with its own fingerprint as selection sets produces the same
-container. -/
-theorem container_fingerprint (V₁ : Finset β) (h : ∃ s, Stops P H F s) :
-    container P H V₁ (fingerprint P H F) = container P H V₁ F := by
-  rw [container, container, stopIdx_fingerprint h]
-  split_ifs with hlt
-  · rw [round₁_fingerprint le_rfl hlt]
-  · rw [round₀_fingerprint le_rfl (not_lt.1 hlt)]
+/-- The algorithm run with its own fingerprint as selection sets produces the same first set of
+the container. -/
+lemma container₀_fingerprint (h : ∃ s, Stops P H F₀ F₁ s) :
+    container₀ P H (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) = container₀ P H F₀ F₁ := by
+  obtain hs | hs := lt_or_ge (stopRound P H F₀ F₁) P.r₁
+  · rw [container₀_of_lt hs, container₀_of_lt (by rwa [stopRound_fingerprint h])]
+  · rw [container₀_of_le hs, container₀_of_le (by rwa [stopRound_fingerprint h]),
+      stopRound_fingerprint h, round₀_fingerprint le_rfl hs]
+
+/-- The algorithm run with its own fingerprint as selection sets produces the same second set of
+the container. -/
+lemma container₁_fingerprint (V₁ : Finset β) (h : ∃ s, Stops P H F₀ F₁ s) :
+    container₁ P H V₁ (fingerprint₀ P H F₀ F₁) (fingerprint₁ P H F₀ F₁) =
+      container₁ P H V₁ F₀ F₁ := by
+  obtain hs | hs := lt_or_ge (stopRound P H F₀ F₁) P.r₁
+  · rw [container₁_of_lt hs, container₁_of_lt (by rwa [stopRound_fingerprint h]),
+      stopRound_fingerprint h, round₁_fingerprint le_rfl hs]
+  · rw [container₁_of_le hs, container₁_of_le (by rwa [stopRound_fingerprint h])]
 
 end AsymmetricContainers

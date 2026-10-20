@@ -12,13 +12,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0-rc4"
+rev = "v4.35.0"
 
-# The full proof development; `Solution.lean` imports it.
+# The proof development; `Solution.lean` imports it.
 [[lean_lib]]
 name = "ContainersForSumsets"
 
-# The small statement-only surface a reader audits.
+# The statement-only surface a reader audits.
 [[lean_lib]]
 name = "Challenge"
 roots = ["Challenge"]
