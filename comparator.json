@@ -1,6 +1,6 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "ContainersForSumsetsPalomar.Challenge",
+  "solution_module": "ContainersForSumsetsPalomar.Solution",
   "theorem_names": [
     "GivenDoubling.card_filter_le_exp_mul_choose'",
     "GivenDoubling.card_filter_le_two_pow_mul_choose'",

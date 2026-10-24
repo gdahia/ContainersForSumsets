@@ -125,16 +125,18 @@ automation:
         statements and the informal proofs, including the changes listed under
         fidelity.divergences, and delegated the proofs of the modules to subagents. Later,
         one instruction to adjust the project to the author's standards for Lean
-        formalizations and Palomar submissions.
+        formalizations and Palomar submissions, and one to adjust it to the Palomar standards
+        alone.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. Every proof is checked by Lean. The
-    solution theorems use propext, Classical.choice and Quot.sound only. In the last session
-    the agent updated Lean and Mathlib to v4.35.0, had subagents rewrite the proofs and
+    solution theorems use propext, Classical.choice and Quot.sound only. In the second to
+    last session the agent updated Lean and Mathlib to v4.35.0, had subagents rewrite the proofs and
     docstrings of the library in Mathlib style without changing its mathematics, stated the
     asymmetric container lemmas for Mathlib hypergraphs and derived them from the existing
     proofs, replaced the existential constants of Theorems 1.1, 1.2 and 1.3 by explicit
-    definitions, and rewrote Challenge.lean, Solution.lean and this file.
+    definitions, and rewrote Challenge.lean, Solution.lean and this file. In the last session
+    it moved Challenge.lean and Solution.lean into ContainersForSumsetsPalomar/.
 
 fidelity:
   divergences: >-
@@ -229,62 +231,62 @@ alignment:
   statements:
     - source: "Theorem 1.1"
       lean: "GivenDoubling.card_filter_le_two_pow_mul_choose_int'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "With the explicit constant GivenDoubling.Count.C, for any finite set of integers."
     - source: "Theorem 1.2"
       lean: "GivenDoubling.card_filter_not_exists_progression_le_mul'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "With the explicit constant GivenDoubling.Structure.C."
     - source: "Theorem 1.3"
       lean: "GivenDoubling.card_filter_le_two_pow_mul_choose'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "With the explicit constant GivenDoubling.Count.C, in any abelian group."
     - source: "Theorem 4.1"
       lean: "GivenDoubling.card_filter_le_exp_mul_choose'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "With the upper argument of the binomial coefficient rounded down."
     - source: "Theorem 5.1"
       lean: "GivenDoubling.card_filter_not_exists_progression_le_exp_mul'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "As a counting statement."
     - source: "Theorem 4.2"
       lean: "SumsetContainers.exists_family_card_le_exp_forall_exists_subset'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "For every m, in any abelian group."
     - source: "Theorem 2.2"
       lean: "AsymmetricContainers.exists_forall_exists_fingerprint_subset'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "For Mathlib hypergraphs whose edges have exactly r₁ vertices in V₁."
     - source: "Theorem 2.2, with two constants"
       lean: "AsymmetricContainers.exists_forall_exists_fingerprint_subset_of_two_consts'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "The form used in the proof of Theorem 4.2."
     - source: "Theorem 3.1"
       lean: "PopularSums.mul_sub_le_sum_min_addConvolution'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "For any bound α."
     - source: "Theorem 3.3 (Mazur, Theorem 1.1)"
       lean: "PopularSums.exists_progression_of_sum_min_addConvolution_le'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "The statement of Mazur's paper."
     - source: "Campos, Coulson, Serra and Wötzel, Theorem 2.2"
       lean: "DistinctSummands.exists_family_card_le_exp_forall_exists_subset'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "For abelian groups, with the constant 2^24."
     - source: "Campos, Coulson, Serra and Wötzel, Theorem 2.1, three parts"
       lean: "AsymmetricContainers.exists_family_forall_exists_subset_of_two_parts'"
-      module: "Challenge"
+      module: "ContainersForSumsetsPalomar.Challenge"
       status: "proved"
       note: "For Mathlib hypergraphs, with a family of containers in place of fingerprints."
 

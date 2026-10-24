@@ -135,10 +135,10 @@ $J_1 \subseteq V_1$ and $J_2 \subseteq V_2$, for which no edge is disjoint from 
 $V_1$ inside $J_1$ and $V_2$ inside $J_2$, has a container with $C \cap V_0 \subseteq I$,
 $J_1 \subseteq C$ and $J_2 \subseteq C$.
 
-[Challenge.lean](Challenge.lean) contains these twelve statements in terms of Mathlib, under the
+[Challenge.lean](ContainersForSumsetsPalomar/Challenge.lean) contains these twelve statements in terms of Mathlib, under the
 library names with a prime and with `sorry` placeholders, together with the definitions of
 `GivenDoubling.lambda`, `GivenDoubling.Count.C`, `GivenDoubling.Structure.C` and
-`AsymmetricContainers.delta`. [Solution.lean](Solution.lean) proves each statement by the
+`AsymmetricContainers.delta`. [Solution.lean](ContainersForSumsetsPalomar/Solution.lean) proves each statement by the
 library theorem. The library and the solution contain no `sorry`, and the theorems depend on no
 axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -188,8 +188,11 @@ scope, and the use of AI coding agents.
 `Challenge.lean` imports only Mathlib. It states the definitions `GivenDoubling.lambda`,
 `GivenDoubling.Count.C`, `GivenDoubling.Structure.C` and `AsymmetricContainers.delta`, in the same
 order as `ContainersForSumsets/Constants.lean`, and the twelve theorems above with a prime and
-with `sorry`. `comparator.json` names these twelve theorems, `Challenge` and `Solution` as the
-modules to compare, and `propext`, `Classical.choice` and `Quot.sound` as the permitted axioms.
+with `sorry`. `comparator.json` names these twelve theorems,
+`ContainersForSumsetsPalomar.Challenge` and `ContainersForSumsetsPalomar.Solution` as the modules
+to compare, and `propext`, `Classical.choice` and `Quot.sound` as the permitted axioms. The two
+modules sit in `ContainersForSumsetsPalomar/` rather than at the root, so that they do not clash
+with the `Challenge` and `Solution` modules of other projects.
 
 ## Build
 
