@@ -118,7 +118,7 @@ lemma level_succ_of_le (hs : P.r₁ ≤ s) : level P H F₀ F₁ (s + 1) = (roun
   rw [level, ite_eq_right hs.not_gt, round₀]
 
 lemma stops_stopRound (h : ∃ s, Stops P H F₀ F₁ s) : Stops P H F₀ F₁ (stopRound P H F₀ F₁) :=
-  Nat.sInf_mem h
+  Nat.sInf_mem (s := {s | Stops P H F₀ F₁ s}) h
 
 lemma stopRound_le (h : Stops P H F₀ F₁ s) : stopRound P H F₀ F₁ ≤ s :=
   Nat.sInf_le h

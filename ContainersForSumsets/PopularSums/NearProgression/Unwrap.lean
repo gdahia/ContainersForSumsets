@@ -79,7 +79,7 @@ positive integer. -/
 private lemma exists_pos_forall_intCast_mem_iff_dvd (H : AddSubgroup (ZMod n)) :
     ∃ d : ℤ, 0 < d ∧ ∀ z : ℤ, (z : ZMod n) ∈ H ↔ d ∣ z := by
   obtain ⟨d, hd⟩ :=
-    (H.comap (Int.castAddHom (ZMod n))).isAddCyclic_iff_exists_zmultiples_eq_top.1 inferInstance
+    (H.comap (Int.castAddHom (ZMod n))).isAddCyclic_iff_exists_zmultiples_eq.1 inferInstance
   have hmem (z : ℤ) : (z : ZMod n) ∈ H ↔ d ∣ z := by
     rw [← Int.mem_zmultiples_iff, hd]
     rfl
