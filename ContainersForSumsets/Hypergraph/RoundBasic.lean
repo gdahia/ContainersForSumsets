@@ -7,6 +7,8 @@ module
 
 public import ContainersForSumsets.Hypergraph.Round
 import ContainersForSumsets.Hypergraph.RoundInvariant
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Basic properties of a round
@@ -56,7 +58,7 @@ private lemma exists_mem_of_mem_runTo (k : ℕ) {v : γ}
     · obtain ⟨⟨e₀, e₁⟩, he, hue⟩ := Multiset.countP_pos.1 hu
       grind [Multiset.mem_of_le (runTo_avail_le k) he]
 
-lemma exists_mem_of_mem_run_sel {v : γ} (hv : v ∈ (run b τ F G).sel) :
+private lemma exists_mem_of_mem_run_sel {v : γ} (hv : v ∈ (run b τ F G).sel) :
     ∃ e₀ e₁, (e₀, e₁) ∈ G ∧ v ∈ e₀ :=
   exists_mem_of_mem_runTo _ (mem_union_left _ hv)
 
@@ -84,8 +86,7 @@ private lemma exists_of_mem_runTo_link (k : ℕ) {e₀ : Finset γ} {e₁ : Fins
       · exact ih he
       · exact ⟨A₀, Multiset.mem_of_le (runTo_avail_le k) hA, u, huA, hu, rfl⟩
 
-/-- Every edge of the link is an edge of `G` with a vertex of $F$ removed from its active
-part. -/
+/-- Every edge of the link is an edge of `G` with a vertex of `F` removed from its active part. -/
 lemma exists_of_mem_run_link {e₀ : Finset γ} {e₁ : Finset κ} (he : (e₀, e₁) ∈ (run b τ F G).link) :
     ∃ A₀, (A₀, e₁) ∈ G ∧ ∃ v ∈ A₀, v ∈ F ∧ e₀ = A₀.erase v :=
   exists_of_mem_runTo_link _ he
@@ -117,8 +118,8 @@ private lemma card_runTo_avail_add_le_or (b : ℕ) (τ : ℕ → ℕ → ℝ) (F
     · rw [step_of_not h]
       exact .inr h
 
-/-- The round stops only after $b$ selections or when no available edge has a vertex in its
-active part. -/
+/-- The round stops only after `b` selections or when no available edge has a vertex in its active
+part. -/
 lemma card_run_sel_eq_or (u : γ) : #(run b τ F G).sel = b ∨ vdeg (run b τ F G).avail u = 0 := by
   have hu : vdeg (run b τ F G).avail u ≤ (run b τ F G).avail.card := Multiset.countP_le_card _ _
   grind [run, card_run_sel_le, card_runTo_avail_add_le_or b τ F G G.card]
@@ -150,7 +151,7 @@ private lemma runTo_eq_of_subset (hF : F' ⊆ F) (h : (run b τ F G).sel ⊆ F')
     rw [← runTo_succ]
     exact runTo_sel_subset hk
 
-/-- The round with selection set $F$ only depends on the selected vertices: a subset of $F$
+/-- The round with selection set `F` only depends on the selected vertices: a subset of `F`
 containing them gives the same round. -/
 lemma run_eq_of_subset (hF : F' ⊆ F) (h : (run b τ F G).sel ⊆ F') :
     run b τ F' G = run b τ F G :=

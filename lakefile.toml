@@ -1,8 +1,8 @@
 name = "ContainersForSumsets"
-enableArtifactCache = true
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["ContainersForSumsets", "Challenge", "Solution"]
+defaultTargets = ["ContainersForSumsets", "Solution"]
+lintDriver = "batteries/runLinter"
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -13,13 +13,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "v4.37.1"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]
 name = "ContainersForSumsets"
 
-# The statement-only surface a reader audits.
+# The statement-only surface a reader audits. Not a default target, since its proofs are `sorry`.
 [[lean_lib]]
 name = "Challenge"
 roots = ["ContainersForSumsetsPalomar.Challenge"]

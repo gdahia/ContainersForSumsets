@@ -9,15 +9,17 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import ContainersForSumsets.Sumset.CardBounded
 import ContainersForSumsets.Sumset.Numerics
 import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Containers for sumsets when `m` is small
 
 The proof of Theorem 4.2 of Campos, *On the number of sets with a given doubling constant*, when
-$|Y| \ge 2$ and $m \le 2^{20} \varepsilon^{-2} \log |Y|$. The family consists of the pairs
-$(J, J + J)$ with $J \subseteq Y$ and $|J + J| \le m$. Such a $J$ has at most $m$ elements, so
-there are at most $(|Y| + 1)^m \le \exp(2 m \log |Y|)$ pairs.
+`2 ≤ #Y` and `m ≤ 2 ^ 20 / ε ^ 2 * log #Y`. The family consists of the pairs `(J, J + J)` with
+`J ⊆ Y` and `#(J + J) ≤ m`. Such a `J` has at most `m` elements, so there are at most
+`(#Y + 1) ^ m` pairs, which is at most `exp (2 * m * log #Y)`.
 -/
 
 public section
@@ -29,34 +31,31 @@ namespace SumsetContainers
 
 variable {G : Type*} [AddCommGroup G] [DecidableEq G] {Y : Finset G} {m : ℕ} {ε : ℝ}
 
-/-- A set $Y$ with $|Y| \ge 2$ has at most $|Y|^{2m}$ subsets $J$ with $|J + J| \le m$. -/
+/-- A set `Y` with `2 ≤ #Y` has at most `#Y ^ (2 * m)` subsets `J` with `#(J + J) ≤ m`. -/
 private lemma card_filter_card_add_le_pow (hY : 2 ≤ #Y) (m : ℕ) :
     #{J ∈ Y.powerset | #(J + J) ≤ m} ≤ #Y ^ (2 * m) := by
-  refine (card_le_card ?_).trans ((card_filter_card_le_powerset Y m).trans ?_)
-  · exact monotone_filter_right _ fun J _ hJ ↦ card_le_card_add_self.trans hJ
-  · rw [pow_mul]
-    exact Nat.pow_le_pow_left (by nlinarith) m
+  have h : {J ∈ Y.powerset | #(J + J) ≤ m} ⊆ {J ∈ Y.powerset | #J ≤ m} :=
+    monotone_filter_right _ fun J _ hJ ↦ card_le_card_add_self.trans hJ
+  grw [h, card_filter_card_le_powerset Y m, pow_mul, (by nlinarith : #Y + 1 ≤ #Y ^ 2)]
 
-/-- The number of pairs $(J, J + J)$ with $J \subseteq Y$ and $|J + J| \le m$ is at most the
-bound $\exp(2^{16} \varepsilon^{-2} \sqrt{m} (\log |Y|)^{3/2})$ of Theorem 4.2 when $m$ is
-small. -/
+/-- The number of pairs `(J, J + J)` with `J ⊆ Y` and `#(J + J) ≤ m` is at most the bound of
+Theorem 4.2 when `m` is small. -/
 private lemma cast_card_image_le_exp (hε : 0 < ε) (hε' : ε < 1 / 4) (hY : 2 ≤ #Y)
     (hm : m ≤ 2 ^ 20 / ε ^ 2 * log #Y) :
-    (#({J ∈ Y.powerset | #(J + J) ≤ m}.image fun J ↦ (J, J + J)) : ℝ) ≤
+    #({J ∈ Y.powerset | #(J + J) ≤ m}.image fun J ↦ (J, J + J)) ≤
       exp (2 ^ 16 / ε ^ 2 * √m * log #Y ^ (3 / 2 : ℝ)) := by
   refine natCast_le_exp_of_le_pow (by grind)
     (card_image_le.trans (card_filter_card_add_le_pow hY m)) ?_
   push_cast
   exact two_mul_mul_le hε hε' (by grind [half_le_log_natCast hY]) (by positivity) hm
 
-/-- Theorem 4.2 when $|Y| \ge 2$ and $m \le 2^{20} \varepsilon^{-2} \log |Y|$. -/
+/-- Theorem 4.2 when `2 ≤ #Y` and `m ≤ 2 ^ 20 / ε ^ 2 * log #Y`. -/
 lemma exists_containers_of_le (hε : 0 < ε) (hε' : ε < 1 / 4) (hY : 2 ≤ #Y)
     (hm : m ≤ 2 ^ 20 / ε ^ 2 * log #Y) :
     ∃ 𝒜 : Finset (Finset G × Finset G),
-      (#𝒜 : ℝ) ≤ exp (2 ^ 16 / ε ^ 2 * √m * log #Y ^ (3 / 2 : ℝ)) ∧
+      #𝒜 ≤ exp (2 ^ 16 / ε ^ 2 * √m * log #Y ^ (3 / 2 : ℝ)) ∧
       (∀ X S, (X, S) ∈ 𝒜 → X ⊆ Y ∧ S ⊆ Y + Y ∧ #S ≤ m ∧
-        (#X * log #Y ≤ m ∨
-          (#((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ S) : ℝ) ≤ ε ^ 2 * #X ^ 2)) ∧
+        (#X * log #Y ≤ m ∨ #((X ×ˢ X).filter fun (a, b) ↦ a + b ∉ S) ≤ ε ^ 2 * #X ^ 2)) ∧
       ∀ J ⊆ Y, ∀ I : Finset G, J + J ⊆ I → #I ≤ m → ∃ X S, (X, S) ∈ 𝒜 ∧ S ⊆ I ∧ J ⊆ X := by
   refine ⟨_, cast_card_image_le_exp hε hε' hY hm, ?_, ?_⟩
   · simp only [mem_image, mem_filter, mem_powerset, Prod.mk.injEq, forall_exists_index, and_imp]

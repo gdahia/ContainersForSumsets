@@ -6,17 +6,19 @@ Authors: Gabriel Dahia
 module
 
 public import ContainersForSumsets.Hypergraph.Round
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Prod
 import ContainersForSumsets.Hypergraph.RoundInvariant
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The accounting invariants of a round
@@ -28,16 +30,17 @@ went through a rejected vertex, or contains a pair that is heavy in the link.
 
 ## Main definitions
 
-* `subpairs G`: the pairs other than $(\emptyset, \emptyset)$ contained in an edge of `G`.
-* `heavyPairs τ G L`: the pairs of `subpairs G` that are heavy in `L`.
+* `AsymmetricContainers.subpairs G`: the pairs other than `(∅, ∅)` contained in an edge of `G`.
+* `AsymmetricContainers.heavyPairs τ G L`: the pairs of `subpairs G` that are heavy in `L`.
 
-## Main results
+## Main statements
 
-* `card_sel_mul_vdeg_run_le`: at the end of the round, the number of selected vertices times a
-  vertex degree of the available hypergraph is at most the number of edges of the link.
-* `card_le_card_run_avail_add`: the number of edges of `G` is at most the number of available
-  edges and of edges of the link at the end of the round, plus the maximum degree for each
-  rejected vertex, plus the degrees in `G` of the pairs that are heavy in the link.
+* `AsymmetricContainers.card_sel_mul_vdeg_run_le`: at the end of the round, the number of selected
+  vertices times a vertex degree of the available hypergraph is at most the number of edges of the
+  link.
+* `AsymmetricContainers.card_le_card_run_avail_add`: the number of edges of `G` is at most the
+  number of available edges and of edges of the link at the end of the round, plus the maximum
+  degree for each rejected vertex, plus the degrees in `G` of the pairs that are heavy in the link.
 -/
 
 public section
@@ -98,7 +101,7 @@ private lemma vdeg_le_vdeg_of_le (h : L ≤ L') (v : γ) : vdeg L v ≤ vdeg L' 
 
 variable [DecidableEq κ]
 
-/-- The pairs other than $(\emptyset, \emptyset)$ contained in an edge of `G`. -/
+/-- The pairs other than `(∅, ∅)` contained in an edge of `G`. -/
 def subpairs (G : Multiset (Finset γ × Finset κ)) : Finset (Finset γ × Finset κ) :=
   (G.toFinset.biUnion fun (e₀, e₁) ↦ e₀.powerset ×ˢ e₁.powerset).erase (∅, ∅)
 
@@ -107,7 +110,7 @@ lemma mem_subpairs {T₀ : Finset γ} {T₁ : Finset κ} :
   simp [subpairs]
 
 open Classical in
-/-- The pairs of `subpairs G` that are heavy in `L` for the thresholds $\tau$. -/
+/-- The pairs of `subpairs G` that are heavy in `L` for the thresholds `τ`. -/
 noncomputable def heavyPairs (τ : ℕ → ℕ → ℝ) (G L : Multiset (Finset γ × Finset κ)) :
     Finset (Finset γ × Finset κ) :=
   {T ∈ subpairs G | IsHeavy τ L T}
@@ -148,9 +151,7 @@ private lemma card_sel_mul_vdeg_availAfter_le
   · rw [ite_eq_left hF, card_linkAfter_of_mem hF]
     nlinarith [h u, card_insert_le v st.sel, hv u, vdeg_availAfter_le τ st v (linkAfter F st v) u]
   · rw [ite_eq_right hF]
-    refine (Nat.mul_le_mul_left _ (vdeg_availAfter_le ..)).trans ?_
-    rw [linkAfter, ite_eq_right hF]
-    exact h u
+    grw [vdeg_availAfter_le, h u, linkAfter, ite_eq_right hF]
 
 private lemma card_sel_mul_vdeg_step_le (h : ∀ u, #st.sel * vdeg st.avail u ≤ st.link.card)
     (u : γ) :
@@ -174,7 +175,7 @@ lemma card_sel_mul_vdeg_run_le (u : γ) :
     #(run b τ F G).sel * vdeg (run b τ F G).avail u ≤ (run b τ F G).link.card :=
   card_sel_mul_vdeg_runTo_le G.card u
 
-/-- The invariant of a round on `G` with maximum degree $\Delta$. The available edges are edges
+/-- The invariant of a round on `G` with maximum degree `Δ`. The available edges are edges
 of `G` and contain no nonempty pair that is heavy in the link, no available edge goes through a
 rejected vertex, and every edge of `G` is accounted for. -/
 private structure IsAccounted (τ : ℕ → ℕ → ℝ) (G : Multiset (Finset γ × Finset κ)) (Δ : ℝ)
@@ -183,7 +184,7 @@ private structure IsAccounted (τ : ℕ → ℕ → ℝ) (G : Multiset (Finset �
   not_isHeavy : ∀ e₀ e₁, (e₀, e₁) ∈ st.avail → ∀ T₀ T₁, T₀ ⊆ e₀ → T₁ ⊆ e₁ →
     (T₀, T₁) ≠ (∅, ∅) → ¬IsHeavy τ st.link (T₀, T₁)
   vdeg_eq_zero : ∀ w ∈ st.rej, vdeg st.avail w = 0
-  card_le : (G.card : ℝ) ≤ st.avail.card + st.link.card + #st.rej * Δ +
+  card_le : G.card ≤ st.avail.card + st.link.card + #st.rej * Δ +
     ∑ T ∈ heavyPairs τ G st.link, (deg G T : ℝ)
 
 private lemma isAccounted_init (τ : ℕ → ℕ → ℝ) (G : Multiset (Finset γ × Finset κ)) (Δ : ℝ) :
@@ -199,7 +200,7 @@ private lemma IsAccounted.notMem_rej (h : IsAccounted τ G Δ st) {v : γ}
   fun hmem ↦ hv.ne' (h.vdeg_eq_zero v hmem)
 
 open Classical in
-/-- The available edges not through $v$ that contain a nonempty pair heavy in `L` contain a pair
+/-- The available edges not through `v` that contain a nonempty pair heavy in `L` contain a pair
 that is heavy in `L` and not in the link. -/
 private lemma card_filter_avail_le (h : IsAccounted τ G Δ st) (v : γ)
     (L : Multiset (Finset γ × Finset κ)) :
@@ -220,11 +221,11 @@ private lemma card_filter_avail_le (h : IsAccounted τ G Δ st) (v : γ)
   · gcongr
     exact Multiset.countP_le_of_le _ ((Multiset.filter_le _ _).trans h.avail_le)
 
-/-- The available edges are the edges through $v$, the edges still available after processing
-$v$, and edges containing a pair that became heavy. -/
+/-- The available edges are the edges through `v`, the edges still available after processing `v`,
+and edges containing a pair that became heavy. -/
 private lemma card_avail_le (h : IsAccounted τ G Δ st) (v : γ)
     (L : Multiset (Finset γ × Finset κ)) :
-    (st.avail.card : ℝ) ≤ vdeg st.avail v + (availAfter τ st v L).card +
+    st.avail.card ≤ vdeg st.avail v + (availAfter τ st v L).card +
       ∑ T ∈ heavyPairs τ G L \ heavyPairs τ G st.link, (deg G T : ℝ) := by
   classical
   rw [card_eq_countP_add_card_filter_add st.avail (fun (e₀, _) ↦ v ∈ e₀) fun (e₀, e₁) ↦
@@ -232,11 +233,11 @@ private lemma card_avail_le (h : IsAccounted τ G Δ st) (v : γ)
   push_cast
   exact add_le_add (le_of_eq (by congr)) (mod_cast card_filter_avail_le h v L)
 
-/-- The edges through the processed vertex $v$ are counted by the link if $v$ is selected and
-by the maximum degree if $v$ is rejected. -/
-private lemma card_link_add_vdeg_le (hΔ : ∀ v, (vdeg G v : ℝ) ≤ Δ) (h : IsAccounted τ G Δ st)
+/-- The edges through the processed vertex `v` are counted by the link if `v` is selected and by the
+maximum degree if `v` is rejected. -/
+private lemma card_link_add_vdeg_le (hΔ : ∀ v, vdeg G v ≤ Δ) (h : IsAccounted τ G Δ st)
     {v : γ} (hv : 0 < vdeg st.avail v) :
-    (st.link.card : ℝ) + vdeg st.avail v + #st.rej * Δ ≤
+    st.link.card + vdeg st.avail v + #st.rej * Δ ≤
       (linkAfter F st v).card + #(if v ∈ F then st.rej else insert v st.rej) * Δ := by
   by_cases hF : v ∈ F
   · simp [hF, card_linkAfter_of_mem hF]
@@ -245,7 +246,7 @@ private lemma card_link_add_vdeg_le (hΔ : ∀ v, (vdeg G v : ℝ) ≤ Δ) (h : 
     linarith [hΔ v, (Nat.cast_le (α := ℝ)).2 (vdeg_le_vdeg_of_le h.avail_le v)]
 
 /-- Processing a vertex of positive degree preserves the invariant. -/
-private lemma IsAccounted.after (hΔ : ∀ v, (vdeg G v : ℝ) ≤ Δ) (h : IsAccounted τ G Δ st)
+private lemma IsAccounted.after (hΔ : ∀ v, vdeg G v ≤ Δ) (h : IsAccounted τ G Δ st)
     {v : γ} (hv : 0 < vdeg st.avail v) (S : Finset γ) :
     IsAccounted τ G Δ ⟨availAfter τ st v (linkAfter F st v), linkAfter F st v, S,
       if v ∈ F then st.rej else insert v st.rej⟩ where
@@ -261,7 +262,7 @@ private lemma IsAccounted.after (hΔ : ∀ v, (vdeg G v : ℝ) ≤ Δ) (h : IsAc
       card_link_add_vdeg_le (F := F) hΔ h hv, sum_sdiff (f := fun T ↦ (deg G T : ℝ))
         (heavyPairs_subset_heavyPairs (τ := τ) (G := G) (le_linkAfter F st v))]
 
-private lemma IsAccounted.step (hΔ : ∀ v, (vdeg G v : ℝ) ≤ Δ) (h : IsAccounted τ G Δ st) :
+private lemma IsAccounted.step (hΔ : ∀ v, vdeg G v ≤ Δ) (h : IsAccounted τ G Δ st) :
     IsAccounted τ G Δ (step b τ F st) := by
   by_cases hst : #st.sel < b ∧ ∃ v, 0 < vdeg st.avail v
   · obtain ⟨hb, hv⟩ := hst
@@ -272,8 +273,8 @@ private lemma IsAccounted.step (hΔ : ∀ v, (vdeg G v : ℝ) ≤ Δ) (h : IsAcc
 /-- The edge accounting of a round. Every edge of `G` is available at the end of the round, or
 is counted by the link, or went through a rejected vertex, or contains a pair that is heavy in
 the link. -/
-lemma card_le_card_run_avail_add (hΔ : ∀ v, (vdeg G v : ℝ) ≤ Δ) :
-    (G.card : ℝ) ≤ (run b τ F G).avail.card + (run b τ F G).link.card +
+lemma card_le_card_run_avail_add (hΔ : ∀ v, vdeg G v ≤ Δ) :
+    G.card ≤ (run b τ F G).avail.card + (run b τ F G).link.card +
       #(run b τ F G).rej * Δ + ∑ T ∈ heavyPairs τ G (run b τ F G).link, (deg G T : ℝ) :=
   (runTo_induction (isAccounted_init τ G Δ) (fun _ h ↦ h.step hΔ) G.card).card_le
 

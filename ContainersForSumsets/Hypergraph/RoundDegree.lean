@@ -7,12 +7,14 @@ module
 
 public import ContainersForSumsets.Hypergraph.Round
 import ContainersForSumsets.Hypergraph.RoundInvariant
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Degrees in the link
 
-The degree of a pair $T$ in the link of a round exceeds its threshold by at most the largest
-degree in the original hypergraph of a pair obtained from $T$ by adding a vertex to its active
+The degree of a pair `T` in the link of a round exceeds its threshold by at most the largest
+degree in the original hypergraph of a pair obtained from `T` by adding a vertex to its active
 part. This is Lemma A.3 of Campos, *On the number of sets with a given doubling constant*.
 -/
 
@@ -25,8 +27,8 @@ namespace AsymmetricContainers
 variable {γ κ : Type*} [DecidableEq γ] [DecidableEq κ] {b : ℕ} {τ : ℕ → ℕ → ℝ} {F : Finset γ}
   {G A : Multiset (Finset γ × Finset κ)} {T₀ : Finset γ} {T₁ : Finset κ} {D : ℝ}
 
-/-- Selecting $v$ raises the degree of $(T_0, T_1)$ in the link by the number of available edges
-through $v$ that contain $(T_0, T_1)$ after $v$ is removed. -/
+/-- Selecting `v` raises the degree of `(T₀, T₁)` in the link by the number of available edges
+through `v` that contain `(T₀, T₁)` after `v` is removed. -/
 private lemma deg_linkAfter (st : RoundState γ κ) {v : γ} (hv : v ∈ F) (T₀ : Finset γ)
     (T₁ : Finset κ) :
     deg (linkAfter F st v) (T₀, T₁) = deg st.link (T₀, T₁) +
@@ -48,39 +50,38 @@ private lemma countP_erase_le_deg (A : Multiset (Finset γ × Finset κ)) (T₀ 
   rintro ⟨e₀, e₁⟩ ⟨⟨h₀, h₁⟩, hv⟩
   exact ⟨insert_subset hv (h₀.trans (erase_subset _ _)), h₁⟩
 
-/-- At most $D$ edges of `A` pass through $v$ and contain $(T_0, T_1)$ once $v$ is removed, where
-$D$ bounds the degree in `G` of every pair obtained from $(T_0, T_1)$ by adding a vertex to its
-active part. -/
+/-- At most `D` edges of `A` pass through `v` and contain `(T₀, T₁)` once `v` is removed, where `D`
+bounds the degree in `G` of every pair obtained from `(T₀, T₁)` by adding a vertex to its active
+part. -/
 private lemma countP_erase_le (hA : A ≤ G) (hD₀ : 0 ≤ D)
-    (hD : ∀ v ∉ T₀, (deg G (insert v T₀, T₁) : ℝ) ≤ D) (v : γ) :
-    (A.countP (fun (e₀, e₁) ↦ (T₀ ⊆ e₀.erase v ∧ T₁ ⊆ e₁) ∧ v ∈ e₀) : ℝ) ≤ D := by
+    (hD : ∀ v ∉ T₀, deg G (insert v T₀, T₁) ≤ D) (v : γ) :
+    A.countP (fun (e₀, e₁) ↦ (T₀ ⊆ e₀.erase v ∧ T₁ ⊆ e₁) ∧ v ∈ e₀) ≤ D := by
   by_cases hv : v ∈ T₀
   · simpa [subset_erase, hv]
-  · refine le_trans (Nat.cast_le.2 ?_) (hD v hv)
-    exact (countP_erase_le_deg A T₀ T₁ v).trans (Multiset.countP_le_of_le _ hA)
+  · grw [← hD v hv, countP_erase_le_deg]
+    exact mod_cast Multiset.countP_le_of_le _ hA
 
 /-- Processing a vertex preserves the degree bound, provided that no available edge contains
-$(T_0, T_1)$ once it is heavy in the link. -/
+`(T₀, T₁)` once it is heavy in the link. -/
 private lemma deg_linkAfter_le (hτ : ∀ i j, 0 ≤ τ i j) (hD₀ : 0 ≤ D)
-    (hD : ∀ v ∉ T₀, (deg G (insert v T₀, T₁) : ℝ) ≤ D) {st : RoundState γ κ}
-    (hG : st.avail ≤ G) (hdeg : (deg st.link (T₀, T₁) : ℝ) ≤ τ #T₀ #T₁ + D)
+    (hD : ∀ v ∉ T₀, deg G (insert v T₀, T₁) ≤ D) {st : RoundState γ κ}
+    (hG : st.avail ≤ G) (hdeg : deg st.link (T₀, T₁) ≤ τ #T₀ #T₁ + D)
     (hheavy : IsHeavy τ st.link (T₀, T₁) →
       ∀ e₀ e₁, (e₀, e₁) ∈ st.avail → ¬(T₀ ⊆ e₀ ∧ T₁ ⊆ e₁)) (v : γ) :
-    (deg (linkAfter F st v) (T₀, T₁) : ℝ) ≤ τ #T₀ #T₁ + D := by
+    deg (linkAfter F st v) (T₀, T₁) ≤ τ #T₀ #T₁ + D := by
   by_cases hv : v ∈ F
   · rw [deg_linkAfter st hv, Nat.cast_add]
     by_cases hT : IsHeavy τ st.link (T₀, T₁)
     · rwa [countP_erase_eq_zero (hheavy hT), Nat.cast_zero, add_zero]
     · rw [IsHeavy, not_and_or, not_lt, not_le, Nat.le_zero] at hT
       obtain h | h := hT
-      · rw [h, Nat.cast_zero, zero_add]
-        exact (countP_erase_le hG hD₀ hD v).trans (le_add_of_nonneg_left (hτ _ _))
-      · exact add_le_add h.le (countP_erase_le hG hD₀ hD v)
+      · grw [h, Nat.cast_zero, countP_erase_le hG hD₀ hD v, ← hτ]
+      · grw [h, countP_erase_le hG hD₀ hD v]
   · rwa [linkAfter, ite_eq_right hv]
 
 private lemma deg_runTo_link_le (hτ : ∀ i j, 0 ≤ τ i j) (hT : (T₀, T₁) ≠ (∅, ∅)) (hD₀ : 0 ≤ D)
-    (hD : ∀ v ∉ T₀, (deg G (insert v T₀, T₁) : ℝ) ≤ D) (k : ℕ) :
-    (deg (runTo b τ F G k).link (T₀, T₁) : ℝ) ≤ τ #T₀ #T₁ + D ∧
+    (hD : ∀ v ∉ T₀, deg G (insert v T₀, T₁) ≤ D) (k : ℕ) :
+    deg (runTo b τ F G k).link (T₀, T₁) ≤ τ #T₀ #T₁ + D ∧
       (IsHeavy τ (runTo b τ F G k).link (T₀, T₁) →
         ∀ e₀ e₁, (e₀, e₁) ∈ (runTo b τ F G k).avail → ¬(T₀ ⊆ e₀ ∧ T₁ ⊆ e₁)) := by
   induction k with
@@ -94,13 +95,13 @@ private lemma deg_runTo_link_le (hτ : ∀ i j, 0 ≤ τ i j) (hT : (T₀, T₁)
       rintro hh e₀ e₁ he ⟨h₀, h₁⟩
       exact not_isHeavy_of_mem_availAfter he h₀ h₁ hT hh
 
-/-- If the thresholds are nonnegative and every pair obtained from $(T_0, T_1)$ by adding a
-vertex to its active part has degree at most $D$ in `G`, then $(T_0, T_1)$ has degree at most
-$\tau(|T_0|, |T_1|) + D$ in the link. -/
+/-- If the thresholds are nonnegative and every pair obtained from `(T₀, T₁)` by adding a vertex to
+its active part has degree at most `D` in `G`, then `(T₀, T₁)` has degree at most `τ #T₀ #T₁ + D` in
+the link. -/
 lemma deg_run_link_le (hτ : ∀ i j, 0 ≤ τ i j) {T₀ : Finset γ} {T₁ : Finset κ}
     (hT : (T₀, T₁) ≠ (∅, ∅)) {D : ℝ} (hD₀ : 0 ≤ D)
-    (hD : ∀ v ∉ T₀, (deg G (insert v T₀, T₁) : ℝ) ≤ D) :
-    (deg (run b τ F G).link (T₀, T₁) : ℝ) ≤ τ #T₀ #T₁ + D := by
+    (hD : ∀ v ∉ T₀, deg G (insert v T₀, T₁) ≤ D) :
+    deg (run b τ F G).link (T₀, T₁) ≤ τ #T₀ #T₁ + D := by
   obtain ⟨h, -⟩ := deg_runTo_link_le (b := b) (F := F) hτ hT hD₀ hD G.card
   exact h
 

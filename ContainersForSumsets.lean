@@ -5,7 +5,6 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ContainersForSumsets.Constants
 public import ContainersForSumsets.DistinctSummands.Containers
 public import ContainersForSumsets.DistinctSummands.Hypergraph
 public import ContainersForSumsets.DistinctSummands.Iteration
@@ -13,6 +12,7 @@ public import ContainersForSumsets.DistinctSummands.Numerics
 public import ContainersForSumsets.DistinctSummands.SmallCase
 public import ContainersForSumsets.DistinctSummands.Step
 public import ContainersForSumsets.GivenDoubling.AlmostInProgression
+public import ContainersForSumsets.GivenDoubling.Constants
 public import ContainersForSumsets.GivenDoubling.Count
 public import ContainersForSumsets.GivenDoubling.Count.Choose
 public import ContainersForSumsets.GivenDoubling.Count.Container
@@ -68,7 +68,9 @@ public import ContainersForSumsets.Sumset.Iteration
 public import ContainersForSumsets.Sumset.Numerics
 public import ContainersForSumsets.Sumset.SmallCase
 public import ContainersForSumsets.Sumset.Step
-import Mathlib.Algebra.Order.Algebra
-import Mathlib.Tactic.Positivity.Finset
 
-/-! # Containers for sumsets -/
+/-!
+# Containers for sumsets
+
+This file imports all files of the library.
+-/

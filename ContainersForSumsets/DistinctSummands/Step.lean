@@ -11,22 +11,23 @@ import ContainersForSumsets.DistinctSummands.Numerics
 import ContainersForSumsets.Hypergraph.TwoParts
 import ContainersForSumsets.Sumset.Numerics
 import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # One step of the container iteration for sumsets with distinct summands
 
-Let $X_1 \subseteq Y_1$, $X_2 \subseteq Y_2$ and $S \subseteq Y_1 + Y_2$, with
-$|Y_1| + |Y_2| \le n$, be such that more than $\varepsilon^2 |X_1| |X_2|$ pairs in
-$X_1 \times X_2$ have their sum outside $S$, one of $X_1$ and $X_2$ has more than $m / \log n$
-elements, and both have at least $b = \lceil \sqrt{m / \log n} \rceil$. The container lemma for
-hypergraphs with two uniform parts, applied to the hypergraph with edges $(\{a + b\}, a, b)$ for
-$a \in X_1$ and $b \in X_2$ with $a + b \notin S$, gives a family of at most $n^{6b}$ triples
-$(X_1', X_2', S')$ with $X_1' \subseteq X_1$, $X_2' \subseteq X_2$ and $S \subseteq S'$, in which
-$S'$ is larger than $S$ by $2^{-14} \varepsilon^2 m / \log n$, or $X_1'$ is smaller than $X_1$ by
-the factor $1 - 2^{-14} \varepsilon^2$, or $X_2'$ is smaller than $X_2$ by the same factor. Every
-$A \subseteq X_1$, $B \subseteq X_2$ and $I \supseteq S$ with $A + B \subseteq I$ and $|I| \le m$
-have $A \subseteq X_1'$, $B \subseteq X_2'$ and $S' \subseteq I$ for one of the triples.
+Let `X₁ ⊆ Y₁`, `X₂ ⊆ Y₂` and `S ⊆ Y₁ + Y₂`, with `#Y₁ + #Y₂ ≤ n`, be such that more than
+`ε ^ 2 * (#X₁ * #X₂)` pairs in `X₁ ×ˢ X₂` have their sum outside `S`, one of `X₁` and `X₂` has more
+than `m / log n` elements, and both have at least `⌈√(m / log n)⌉₊`. Write `b` for this number. The
+container lemma for hypergraphs with two uniform parts, applied to the hypergraph with edges
+`({a + b}, a, b)` for `a ∈ X₁` and `b ∈ X₂` with `a + b ∉ S`, gives a family of at most
+`(n ^ 6) ^ b` triples `(X₁', X₂', S')` with `X₁' ⊆ X₁`, `X₂' ⊆ X₂` and `S ⊆ S'`, in which `S'` is
+larger than `S` by `2⁻¹ ^ 14 * ε ^ 2 * (m / log n)`, or `X₁'` is smaller than `X₁` by the factor
+`1 - 2⁻¹ ^ 14 * ε ^ 2`, or `X₂'` is smaller than `X₂` by the same factor. If `A ⊆ X₁`, `B ⊆ X₂` and
+`S ⊆ I` with `A + B ⊆ I` and `#I ≤ m`, then one of the triples has `A ⊆ X₁'`, `B ⊆ X₂'` and
+`S' ⊆ I`.
 -/
 
 public section
@@ -39,7 +40,7 @@ namespace DistinctSummands
 variable {G : Type*} [AddCommGroup G] [DecidableEq G] {Y₁ Y₂ X₁ X₂ S : Finset G} {n m : ℕ}
   {ε : ℝ}
 
-/-- If $m > 2^{20} \varepsilon^{-2} \log n$ then $q = m / \log n$ is at least $16$. -/
+/-- If `2 ^ 20 / ε ^ 2 * log n < m`, then `m / log n` is at least `16`. -/
 lemma sixteen_le_div_log (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n)
     (hm : 2 ^ 20 / ε ^ 2 * log n < m) : 16 ≤ m / log n := by
   have hL := SumsetContainers.half_le_log_natCast hn
@@ -47,25 +48,25 @@ lemma sixteen_le_div_log (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n)
   nlinarith [mul_le_mul_of_nonneg_right (SumsetContainers.two_pow_le_div hε hε')
     (by linarith : 0 ≤ log n)]
 
-/-- If $q = m / \log n$ is at least $16$ then $\lceil \sqrt q \rceil \le m$. -/
-lemma ceil_sqrt_div_log_le (hn : 2 ≤ n) (hq : 16 ≤ m / log n) : ⌈√(m / log n)⌉₊ ≤ m := by
+/-- If `m / log n` is at least `16`, then `⌈√(m / log n)⌉₊ ≤ m`. -/
+private lemma ceil_sqrt_div_log_le (hn : 2 ≤ n) (hq : 16 ≤ m / log n) : ⌈√(m / log n)⌉₊ ≤ m := by
   have hL := SumsetContainers.half_le_log_natCast hn
   have hqm : m / log n ≤ 2 * m :=
     (div_le_iff₀ (by linarith)).2 (by nlinarith [Nat.cast_nonneg (α := ℝ) m])
   obtain ⟨-, hb, -⟩ := SumsetContainers.ceil_sqrt_bounds hq
   exact (Nat.cast_le (α := ℝ)).1 (hb.trans (by linarith))
 
-/-- The hypergraph of sums has at least $\varepsilon^2 |X_1| |X_2|$ edges. -/
+/-- The hypergraph of sums has at least `ε ^ 2 * (#X₁ * #X₂)` edges. -/
 private lemma card_mul_card_le_mul_card_sumEdges (hε : 0 < ε)
-    (hmiss : ε ^ 2 * (#X₁ * #X₂ : ℝ) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S)) :
-    (#X₁ : ℝ) * #X₂ ≤ 1 / ε ^ 2 * #(sumEdges S X₁ X₂) := by
+    (hmiss : ε ^ 2 * (#X₁ * #X₂) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S)) :
+    #X₁ * #X₂ ≤ 1 / ε ^ 2 * #(sumEdges S X₁ X₂) := by
   rw [card_sumEdges, one_div, inv_mul_eq_div, le_div_iff₀ (by positivity)]
   linarith
 
-/-- The hypergraph of sums is nonempty if more than $\varepsilon^2 |X_1| |X_2|$ pairs in
-$X_1 \times X_2$ have their sum outside $S$. -/
+/-- The hypergraph of sums is nonempty if more than `ε ^ 2 * (#X₁ * #X₂)` pairs in `X₁ ×ˢ X₂` have
+their sum outside `S`. -/
 private lemma sumEdges_nonempty_of_lt
-    (hmiss : ε ^ 2 * (#X₁ * #X₂ : ℝ) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S)) :
+    (hmiss : ε ^ 2 * (#X₁ * #X₂) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S)) :
     (sumEdges S X₁ X₂).Nonempty := by
   rw [← card_pos, card_sumEdges, ← Nat.cast_pos (α := ℝ)]
   exact lt_of_le_of_lt (by positivity) hmiss
@@ -74,15 +75,14 @@ private lemma sumEdges_nonempty_of_lt
 private lemma exists_family (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n)
     (hm : 2 ^ 20 / ε ^ 2 * log n < m) (hX₁ : X₁ ⊆ Y₁) (hX₂ : X₂ ⊆ Y₂)
     (hb₁ : ⌈√(m / log n)⌉₊ ≤ #X₁) (hb₂ : ⌈√(m / log n)⌉₊ ≤ #X₂)
-    (hXm : (m : ℝ) < #X₁ * log n ∨ (m : ℝ) < #X₂ * log n)
-    (hmiss : ε ^ 2 * (#X₁ * #X₂ : ℝ) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S)) :
+    (hXm : m < #X₁ * log n ∨ m < #X₂ * log n)
+    (hmiss : ε ^ 2 * (#X₁ * #X₂) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S)) :
     ∃ 𝒞 : Finset (Finset G × Finset G × Finset G),
       #𝒞 ≤ (#((Y₁ + Y₂) \ S) + 1) ^ (1 * ⌈√(m / log n)⌉₊) *
         (2 * (#X₁ * #X₂) + 1) ^ (2 * ⌈√(m / log n)⌉₊) ∧
       (∀ F W₁ W₂, (F, W₁, W₂) ∈ 𝒞 → F ⊆ (Y₁ + Y₂) \ S ∧ W₁ ⊆ X₁ ∧ W₂ ⊆ X₂ ∧
-        (2⁻¹ ^ 14 * ε ^ 2 * (m / log n) ≤ #F ∨
-          (#W₁ : ℝ) ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₁ ∨
-          (#W₂ : ℝ) ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₂)) ∧
+        (2⁻¹ ^ 14 * ε ^ 2 * (m / log n) ≤ #F ∨ #W₁ ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₁ ∨
+          #W₂ ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₂)) ∧
       ∀ A ⊆ X₁, ∀ B ⊆ X₂, ∀ I : Finset G, A + B ⊆ I → #I ≤ m →
         ∃ F W₁ W₂, (F, W₁, W₂) ∈ 𝒞 ∧ F ⊆ I ∧ A ⊆ W₁ ∧ B ⊆ W₂ := by
   have hq := sixteen_le_div_log hε hε' hn hm
@@ -102,29 +102,25 @@ private lemma exists_family (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n)
     h₂ I A B hA hB hI fun _ _ _ ↦ not_disjoint_and_mem_of_mem_sumEdges hAB⟩
 
 /-- The bound of the container lemma for hypergraphs with two uniform parts, for the hypergraph of
-sums, is at most $(n^6)^b$. -/
+sums, is at most `(n ^ 6) ^ b`. -/
 private lemma card_family_le (hn : 2 ≤ n) (hY : #Y₁ + #Y₂ ≤ n) (hX₁ : X₁ ⊆ Y₁) (hX₂ : X₂ ⊆ Y₂)
     (b : ℕ) :
     (#((Y₁ + Y₂) \ S) + 1) ^ (1 * b) * (2 * (#X₁ * #X₂) + 1) ^ (2 * b) ≤ (n ^ 6) ^ b := by
-  have h₀ : #((Y₁ + Y₂) \ S) ≤ #Y₁ * #Y₂ := (card_le_card sdiff_subset).trans card_add_le
-  have h₁ := Nat.mul_le_mul (card_le_card hX₁) (card_le_card hX₂)
-  have h₂ := two_mul_mul_add_one_le_sq hn hY
-  rw [one_mul, pow_mul, ← mul_pow]
-  exact Nat.pow_le_pow_left ((Nat.mul_le_mul (by grind : _ ≤ n ^ 2)
-    (Nat.pow_le_pow_left (by grind : _ ≤ n ^ 2) 2)).trans_eq (by ring)) b
+  have h := two_mul_mul_add_one_le_sq hn hY
+  grw [sdiff_subset, card_add_le, hX₁, hX₂, h, (by grind : #Y₁ * #Y₂ + 1 ≤ n ^ 2)]
+  exact le_of_eq (by ring)
 
-/-- One step of the iteration: the children of the triple $(X_1, X_2, S)$. -/
+/-- One step of the iteration: the children of the triple `(X₁, X₂, S)`. -/
 lemma exists_children (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n) (hY : #Y₁ + #Y₂ ≤ n)
     (hm : 2 ^ 20 / ε ^ 2 * log n < m) (hX₁ : X₁ ⊆ Y₁) (hX₂ : X₂ ⊆ Y₂) (hS : S ⊆ Y₁ + Y₂)
     (hb₁ : ⌈√(m / log n)⌉₊ ≤ #X₁) (hb₂ : ⌈√(m / log n)⌉₊ ≤ #X₂)
-    (hXm : (m : ℝ) < #X₁ * log n ∨ (m : ℝ) < #X₂ * log n)
-    (hmiss : ε ^ 2 * (#X₁ * #X₂ : ℝ) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S)) :
+    (hXm : m < #X₁ * log n ∨ m < #X₂ * log n)
+    (hmiss : ε ^ 2 * (#X₁ * #X₂) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S)) :
     ∃ 𝒞 : Finset (Finset G × Finset G × Finset G),
       #𝒞 ≤ (n ^ 6) ^ ⌈√(m / log n)⌉₊ ∧
       (∀ X₁' X₂' S', (X₁', X₂', S') ∈ 𝒞 → X₁' ⊆ X₁ ∧ X₂' ⊆ X₂ ∧ S ⊆ S' ∧ S' ⊆ Y₁ + Y₂ ∧
-        (#S + 2⁻¹ ^ 14 * ε ^ 2 * (m / log n) ≤ #S' ∨
-          (#X₁' : ℝ) ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₁ ∨
-          (#X₂' : ℝ) ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₂)) ∧
+        (#S + 2⁻¹ ^ 14 * ε ^ 2 * (m / log n) ≤ #S' ∨ #X₁' ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₁ ∨
+          #X₂' ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₂)) ∧
       ∀ A ⊆ X₁, ∀ B ⊆ X₂, ∀ I : Finset G, S ⊆ I → A + B ⊆ I → #I ≤ m →
         ∃ X₁' X₂' S', (X₁', X₂', S') ∈ 𝒞 ∧ S' ⊆ I ∧ A ⊆ X₁' ∧ B ⊆ X₂' := by
   obtain ⟨𝒞, h𝒞, h₁, h₂⟩ := exists_family hε hε' hn hm hX₁ hX₂ hb₁ hb₂ hXm hmiss

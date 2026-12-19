@@ -8,13 +8,20 @@ module
 public import ContainersForSumsets.Hypergraph.Construction
 import ContainersForSumsets.Hypergraph.RoundBasic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The fingerprint determines the container
 
-The fingerprint $(S_0, S_1)$ of the algorithm with selection sets $F_0$ and $F_1$ satisfies
-$S_0 \subseteq F_0$, $S_1 \subseteq F_1$, $|S_0| \le r_0 b$ and $|S_1| \le r_1 b$, and the
-algorithm with the fingerprint as selection sets produces the same container.
+The fingerprint `(S₀, S₁)` of the algorithm with selection sets `F₀` and `F₁` satisfies `S₀ ⊆ F₀`,
+`S₁ ⊆ F₁`, `#S₀ ≤ r₀ * b` and `#S₁ ≤ r₁ * b`, and the algorithm with the fingerprint as selection
+sets produces the same container.
+
+## Main statements
+
+* `AsymmetricContainers.container₀_fingerprint` and `AsymmetricContainers.container₁_fingerprint`:
+  the fingerprint determines the two sets of the container.
 -/
 
 public section
@@ -34,14 +41,14 @@ lemma fingerprint₁_subset : fingerprint₁ P H F₀ F₁ ⊆ F₁ :=
 
 lemma card_fingerprint₀_le (h : stopRound P H F₀ F₁ < P.r₀ + P.r₁) :
     #(fingerprint₀ P H F₀ F₁) ≤ P.r₀ * P.b := by
-  refine (card_biUnion_le_card_mul _ _ _ fun _ _ ↦ card_run_sel_le).trans ?_
-  rw [Nat.card_Ico]
-  exact Nat.mul_le_mul_right _ (by grind)
+  grw [fingerprint₀, card_biUnion_le_card_mul _ (fun s ↦ (round₀ P H F₀ F₁ s).sel) P.b
+    fun _ _ ↦ card_run_sel_le, Nat.card_Ico]
+  gcongr
+  grind
 
 lemma card_fingerprint₁_le : #(fingerprint₁ P H F₀ F₁) ≤ P.r₁ * P.b := by
-  refine (card_biUnion_le_card_mul _ _ _ fun _ _ ↦ card_run_sel_le).trans ?_
-  rw [card_range]
-  exact Nat.mul_le_mul_right _ (min_le_right _ _)
+  grw [fingerprint₁, card_biUnion_le_card_mul _ (fun s ↦ (round₁ P H F₀ F₁ s).sel) P.b
+    fun _ _ ↦ card_run_sel_le, card_range, min_le_right]
 
 lemma le_stopRound_of_fingerprint₀_nonempty (h : (fingerprint₀ P H F₀ F₁).Nonempty) :
     P.r₁ ≤ stopRound P H F₀ F₁ := by

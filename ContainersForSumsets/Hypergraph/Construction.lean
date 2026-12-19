@@ -8,20 +8,31 @@ module
 public import ContainersForSumsets.Hypergraph.Levels
 public import ContainersForSumsets.Hypergraph.Round
 public import Mathlib.Order.Lattice.Nat
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The container algorithm
 
-The algorithm takes a hypergraph $H$ on $V_0 \cup V_1$, whose edges are pairs
-`(e₀, e₁) : Finset α × Finset β`, and selection sets $F_0$ and $F_1$. It runs rounds
-$s = 0, 1, \dots$. Round $s$ is a round on the hypergraph `level s`, starting with
-`level 0 = H`, and `level (s + 1)` is its link. For $s < r_1$ the active parts are the parts in
-$V_1$ and the selection set is $F_1$; afterwards they are the parts in $V_0$ and the selection set
-is $F_0$. The algorithm stops at the first round whose link has fewer than `edgeBound (s + 1)`
-edges. The fingerprint $(S_0, S_1)$ collects the vertices selected up to that round, and the
-container $(A, B)$ is built from the vertices rejected in it.
+The algorithm takes a hypergraph `H` on `V₀ ∪ V₁`, whose edges are pairs
+`(e₀, e₁) : Finset α × Finset β`, and selection sets `F₀` and `F₁`. It runs rounds numbered by the
+natural numbers `s`. Round `s` is a round on the hypergraph `level s`, starting with `level 0 = H`,
+and `level (s + 1)` is its link. For `s < r₁` the active parts are the parts in `V₁` and the
+selection set is `F₁`; afterwards they are the parts in `V₀` and the selection set is `F₀`. The
+algorithm stops at the first round whose link has fewer than `edgeBound (s + 1)` edges. The
+fingerprint `(S₀, S₁)` collects the vertices selected up to that round, and the container `(A, B)`
+is built from the vertices rejected in it.
 
-For an independent pair $(I, J)$ the selection sets are $F_0 = V_0 \setminus I$ and $F_1 = J$.
+For an independent pair `(I, J)` the selection sets are `V₀ \ I` and `J`.
+
+## Main definitions
+
+* `AsymmetricContainers.IsIndep`: independence of a pair in a hypergraph.
+* `AsymmetricContainers.Params.Valid`: the hypotheses of the asymmetric container lemma.
+* `AsymmetricContainers.level`: the hypergraph before a round.
+* `AsymmetricContainers.stopRound`: the round at which the algorithm stops.
+* `AsymmetricContainers.fingerprint₀` and `AsymmetricContainers.fingerprint₁`: the fingerprint.
+* `AsymmetricContainers.container₀` and `AsymmetricContainers.container₁`: the container.
 -/
 
 @[expose] public section
@@ -32,13 +43,13 @@ namespace AsymmetricContainers
 
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
-/-- The pair $(I, J)$ is independent in $H$: no edge $(e_0, e_1)$ of $H$ has $e_0$ disjoint from
-$I$ and $e_1 \subseteq J$. -/
+/-- The pair `(I, J)` is independent in `H`: no edge `(e₀, e₁)` of `H` has `e₀` disjoint from `I`
+and `e₁ ⊆ J`. -/
 def IsIndep (H : Multiset (Finset α × Finset β)) (I : Finset α) (J : Finset β) : Prop :=
   ∀ e₀ e₁, (e₀, e₁) ∈ H → ¬(Disjoint e₀ I ∧ e₁ ⊆ J)
 
-/-- The hypotheses of the asymmetric container lemma on a hypergraph $H$ with vertex sets $V_0$
-and $V_1$ and parameters `P`. -/
+/-- The hypotheses of the asymmetric container lemma on a hypergraph `H` with vertex sets `V₀` and
+`V₁` and parameters `P`. -/
 structure Params.Valid (P : Params) (H : Multiset (Finset α × Finset β)) (V₀ : Finset α)
     (V₁ : Finset β) : Prop where
   card_eq : H.card = P.e
@@ -51,9 +62,9 @@ structure Params.Valid (P : Params) (H : Multiset (Finset α × Finset β)) (V�
   b_pos : 0 < P.b
   b_le_m : P.b ≤ P.m
   b_le_v₁ : P.b ≤ P.v₁
-  deg_le : ∀ T₀ T₁, (T₀, T₁) ≠ (∅, ∅) → (deg H (T₀, T₁) : ℝ) ≤ P.initDegBound #T₀ #T₁
+  deg_le : ∀ T₀ T₁, (T₀, T₁) ≠ (∅, ∅) → deg H (T₀, T₁) ≤ P.initDegBound #T₀ #T₁
 
-/-- The hypergraph before round $s$. -/
+/-- The hypergraph before round `s`. -/
 noncomputable def level (P : Params) (H : Multiset (Finset α × Finset β)) (F₀ : Finset α)
     (F₁ : Finset β) : ℕ → Multiset (Finset α × Finset β)
   | 0 => H
@@ -63,46 +74,46 @@ noncomputable def level (P : Params) (H : Multiset (Finset α × Finset β)) (F�
         ((level P H F₀ F₁ s).map Prod.swap)).link).map Prod.swap
     else (run P.b (fun i j ↦ P.degBound (s + 1) i j / 2) F₀ (level P H F₀ F₁ s)).link
 
-/-- Round $s$ when it removes vertices of $V_1$, that is, for $s < r_1$. -/
+/-- Round `s` when it removes vertices of `V₁`, that is, for `s < r₁`. -/
 noncomputable def round₁ (P : Params) (H : Multiset (Finset α × Finset β)) (F₀ : Finset α)
     (F₁ : Finset β) (s : ℕ) : RoundState β α :=
   run P.b (fun i j ↦ P.degBound (s + 1) j i / 2) F₁ ((level P H F₀ F₁ s).map Prod.swap)
 
-/-- Round $s$ when it removes vertices of $V_0$, that is, for $r_1 \le s$. -/
+/-- Round `s` when it removes vertices of `V₀`, that is, for `r₁ ≤ s`. -/
 noncomputable def round₀ (P : Params) (H : Multiset (Finset α × Finset β)) (F₀ : Finset α)
     (F₁ : Finset β) (s : ℕ) : RoundState α β :=
   run P.b (fun i j ↦ P.degBound (s + 1) i j / 2) F₀ (level P H F₀ F₁ s)
 
-/-- The link of round $s$ has fewer than `edgeBound (s + 1)` edges. -/
+/-- The link of round `s` has fewer than `edgeBound (s + 1)` edges. -/
 def Stops (P : Params) (H : Multiset (Finset α × Finset β)) (F₀ : Finset α) (F₁ : Finset β)
     (s : ℕ) : Prop :=
-  ((level P H F₀ F₁ (s + 1)).card : ℝ) < P.edgeBound (s + 1)
+  (level P H F₀ F₁ (s + 1)).card < P.edgeBound (s + 1)
 
-/-- The first round whose link has too few edges, or $0$ if there is none. -/
+/-- The first round whose link has too few edges, or `0` if there is none. -/
 noncomputable def stopRound (P : Params) (H : Multiset (Finset α × Finset β)) (F₀ : Finset α)
     (F₁ : Finset β) : ℕ :=
   sInf {s | Stops P H F₀ F₁ s}
 
-/-- The first set $S_0$ of the fingerprint: the vertices of $V_0$ selected up to the round at
-which the algorithm stops. -/
+/-- The first set of the fingerprint: the vertices of `V₀` selected up to the round at which the
+algorithm stops. -/
 noncomputable def fingerprint₀ (P : Params) (H : Multiset (Finset α × Finset β)) (F₀ : Finset α)
     (F₁ : Finset β) : Finset α :=
   (Ico P.r₁ (stopRound P H F₀ F₁ + 1)).biUnion fun s ↦ (round₀ P H F₀ F₁ s).sel
 
-/-- The second set $S_1$ of the fingerprint: the vertices of $V_1$ selected up to the round at
-which the algorithm stops. -/
+/-- The second set of the fingerprint: the vertices of `V₁` selected up to the round at which the
+algorithm stops. -/
 noncomputable def fingerprint₁ (P : Params) (H : Multiset (Finset α × Finset β)) (F₀ : Finset α)
     (F₁ : Finset β) : Finset β :=
   (range (min (stopRound P H F₀ F₁ + 1) P.r₁)).biUnion fun s ↦ (round₁ P H F₀ F₁ s).sel
 
-/-- The first set $A$ of the container: $\emptyset$ if the algorithm stops at a round removing
-vertices of $V_1$, and the rejected vertices otherwise. -/
+/-- The first set of the container: `∅` if the algorithm stops at a round removing vertices of `V₁`,
+and the rejected vertices otherwise. -/
 noncomputable def container₀ (P : Params) (H : Multiset (Finset α × Finset β)) (F₀ : Finset α)
     (F₁ : Finset β) : Finset α :=
   if stopRound P H F₀ F₁ < P.r₁ then ∅ else (round₀ P H F₀ F₁ (stopRound P H F₀ F₁)).rej
 
-/-- The second set $B$ of the container: $V_1$ without the rejected vertices if the algorithm
-stops at a round removing vertices of $V_1$, and $V_1$ otherwise. -/
+/-- The second set of the container: `V₁` without the rejected vertices if the algorithm stops at a
+round removing vertices of `V₁`, and `V₁` otherwise. -/
 noncomputable def container₁ (P : Params) (H : Multiset (Finset α × Finset β)) (V₁ : Finset β)
     (F₀ : Finset α) (F₁ : Finset β) : Finset β :=
   if stopRound P H F₀ F₁ < P.r₁ then V₁ \ (round₁ P H F₀ F₁ (stopRound P H F₀ F₁)).rej else V₁

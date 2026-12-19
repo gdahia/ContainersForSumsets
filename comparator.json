@@ -2,18 +2,9 @@
   "challenge_module": "ContainersForSumsetsPalomar.Challenge",
   "solution_module": "ContainersForSumsetsPalomar.Solution",
   "theorem_names": [
-    "GivenDoubling.card_filter_le_exp_mul_choose'",
-    "GivenDoubling.card_filter_le_two_pow_mul_choose'",
     "GivenDoubling.card_filter_le_two_pow_mul_choose_int'",
-    "GivenDoubling.card_filter_not_exists_progression_le_exp_mul'",
     "GivenDoubling.card_filter_not_exists_progression_le_mul'",
-    "SumsetContainers.exists_family_card_le_exp_forall_exists_subset'",
-    "DistinctSummands.exists_family_card_le_exp_forall_exists_subset'",
-    "AsymmetricContainers.exists_forall_exists_fingerprint_subset'",
-    "AsymmetricContainers.exists_forall_exists_fingerprint_subset_of_two_consts'",
-    "AsymmetricContainers.exists_family_forall_exists_subset_of_two_parts'",
-    "PopularSums.mul_sub_le_sum_min_addConvolution'",
-    "PopularSums.exists_progression_of_sum_min_addConvolution_le'"
+    "GivenDoubling.card_filter_le_two_pow_mul_choose'"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

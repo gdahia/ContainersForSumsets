@@ -9,17 +9,24 @@ public import Mathlib.Combinatorics.Additive.Convolution
 import ContainersForSumsets.PopularSums.Convolution
 import Mathlib.Algebra.Ring.Nat
 import Mathlib.Tactic.Bound.Init
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Three ordered parts of a finite set of integers
 
-A finite set $S$ of integers with at least $2 t$ elements splits into the set $A$ of its $t$
-smallest elements, the set $C$ of its $t$ largest elements and the set $B$ of the remaining
-ones. Write $f(x)$ for the number of representations $x = a + b$ with $a \in A$ and $b \in B$,
-$g(x)$ for the number of representations $x = b + c$ with $b \in B$ and $c \in C$, and $r(x)$ for
-the number of representations $x = s + s'$ with $s, s' \in S$. Every element of $A + B$ is less
-than every element of $B + C$, so for each $x$ one of $f(x)$ and $g(x)$ vanishes. This file
-compares $f$ and $g$ with $r$.
+A finite set `S` of integers with at least `2 * t` elements splits into the set `A` of its `t`
+smallest elements, the set `C` of its `t` largest elements and the set `B` of the remaining ones.
+Every element of `A + B` is less than every element of `B + C`, so no integer has both a
+representation as a sum in `A + B` and one in `B + C`. This file compares the numbers of these
+representations with the number of representations in `S + S`.
+
+## Main statements
+
+* `PopularSums.exists_ordered_parts`: the existence of the three parts.
+* `PopularSums.min_two_mul_addConvolution_add_le`: the comparison for truncations of twice the
+  numbers of representations.
+* `PopularSums.addConvolution_add_le_min`: the comparison for the numbers of representations.
 -/
 
 public section
@@ -33,8 +40,8 @@ section LinearOrder
 
 variable {α : Type*} [LinearOrder α]
 
-/-- A finite set $S$ in a linear order has, for each $k \le |S|$, a subset with $k$ elements that
-are less than all the other elements of $S$. -/
+/-- A finite set `S` in a linear order has, for each `k ≤ #S`, a subset with `k` elements that are
+less than all the other elements of `S`. -/
 private lemma exists_subset_card_eq_forall_lt (S : Finset α) {k : ℕ} (hk : k ≤ #S) :
     ∃ A ⊆ S, #A = k ∧ ∀ a ∈ A, ∀ b ∈ S \ A, a < b := by
   induction k with
@@ -50,9 +57,9 @@ private lemma exists_subset_card_eq_forall_lt (S : Finset α) {k : ℕ} (hk : k 
     have hle := (S \ A).min'_le b (by grind)
     grind
 
-/-- A finite set $S$ in a linear order with at least $2 t$ elements splits into sets $A$, $B$
-and $C$ with $|A| = |C| = t$ such that the elements of $A$ are less than those of $B$, which are
-less than those of $C$. -/
+/-- A finite set `S` in a linear order with at least `2 * t` elements splits into sets `A`, `B` and
+`C` with `#A = t` and `#C = t` such that the elements of `A` are less than those of `B`, which are
+less than those of `C`. -/
 lemma exists_ordered_parts (S : Finset α) {t : ℕ} (ht : 2 * t ≤ #S) :
     ∃ A B C : Finset α, A ⊆ S ∧ B ⊆ S ∧ C ⊆ S ∧ #A = t ∧ #B + 2 * t = #S ∧ #C = t ∧
       (∀ a ∈ A, ∀ b ∈ B, a < b) ∧ (∀ b ∈ B, ∀ c ∈ C, b < c) ∧ ∀ a ∈ A, ∀ c ∈ C, a < c := by
@@ -71,9 +78,9 @@ section AddCommGroup
 
 variable {G : Type*} [AddCommGroup G] [DecidableEq G]
 
-/-- If $A$ and $B$ are disjoint subsets of $S$, then each $x$ has at least twice as many
-representations as a sum of two elements of $S$ as representations $x = a + b$ with $a \in A$
-and $b \in B$. -/
+/-- If `A` and `B` are disjoint subsets of `S`, then each `x` has at least twice as many
+representations as a sum of two elements of `S` as representations `x = a + b` with `a ∈ A` and
+`b ∈ B`. -/
 private lemma two_mul_addConvolution_le_of_disjoint {S A B : Finset G} (hA : A ⊆ S)
     (hB : B ⊆ S) (hAB : Disjoint A B) (x : G) :
     2 * A.addConvolution B x ≤ S.addConvolution S x := by
@@ -95,8 +102,8 @@ private lemma two_mul_addConvolution_le (hA : A ⊆ S) (hB : B ⊆ S)
   two_mul_addConvolution_le_of_disjoint hA hB
     (disjoint_left.2 fun a ha hb ↦ (hAB a ha a hb).false) x
 
-/-- If the elements of $A$ are less than those of $B$, which are less than those of $C$, then no
-integer is both in $A + B$ and in $B + C$. -/
+/-- If the elements of `A` are less than those of `B`, which are less than those of `C`, then no
+integer is both in `A + B` and in `B + C`. -/
 private lemma addConvolution_eq_zero_or (hAB : ∀ a ∈ A, ∀ b ∈ B, a < b)
     (hBC : ∀ b ∈ B, ∀ c ∈ C, b < c) (x : ℤ) :
     A.addConvolution B x = 0 ∨ B.addConvolution C x = 0 := by
@@ -105,9 +112,9 @@ private lemma addConvolution_eq_zero_or (hAB : ∀ a ∈ A, ∀ b ∈ B, a < b)
   obtain ⟨⟨a, ha, b, hb, rfl⟩, b', hb', c, hc, h⟩ := h
   grind
 
-/-- For ordered parts $A$, $B$, $C$ of $S$, the truncations at $t$ of twice the numbers of
-representations in $A + B$ and in $B + C$ add up to at most the truncation at $t$ of the number
-of representations in $S + S$. -/
+/-- For ordered parts `A`, `B`, `C` of `S`, the truncations at `t` of twice the numbers of
+representations in `A + B` and in `B + C` add up to at most the truncation at `t` of the number of
+representations in `S + S`. -/
 lemma min_two_mul_addConvolution_add_le (hA : A ⊆ S) (hB : B ⊆ S) (hC : C ⊆ S)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a < b) (hBC : ∀ b ∈ B, ∀ c ∈ C, b < c) (t : ℕ) (x : ℤ) :
     min (2 * A.addConvolution B x) t + min (2 * B.addConvolution C x) t ≤
@@ -115,9 +122,9 @@ lemma min_two_mul_addConvolution_add_le (hA : A ⊆ S) (hB : B ⊆ S) (hC : C �
   obtain h | h := addConvolution_eq_zero_or hAB hBC x <;>
     grind [two_mul_addConvolution_le hA hB hAB x, two_mul_addConvolution_le hB hC hBC x]
 
-/-- For ordered parts $A$, $B$, $C$ of $S$ with $A$ and $C$ of size at most $t$, the numbers of
-representations in $A + B$ and in $B + C$ add up to at most the truncation at $t$ of the number
-of representations in $S + S$. -/
+/-- For ordered parts `A`, `B`, `C` of `S` with `A` and `C` of size at most `t`, the numbers of
+representations in `A + B` and in `B + C` add up to at most the truncation at `t` of the number of
+representations in `S + S`. -/
 lemma addConvolution_add_le_min (hA : A ⊆ S) (hB : B ⊆ S) (hC : C ⊆ S)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a < b) (hBC : ∀ b ∈ B, ∀ c ∈ C, b < c) {t : ℕ} (hAt : #A ≤ t)
     (hCt : #C ≤ t) (x : ℤ) :

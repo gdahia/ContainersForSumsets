@@ -10,20 +10,21 @@ import ContainersForSumsets.DistinctSummands.Numerics
 import ContainersForSumsets.DistinctSummands.Step
 import ContainersForSumsets.Sumset.Numerics
 import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The container iteration for sumsets with distinct summands
 
-The proof of the container theorem for sumsets $A + B$ when $|Y_1| + |Y_2| \le n$, $2 \le n$ and
-$m > 2^{20} \varepsilon^{-2} \log n$. Starting from the triple $(Y_1, Y_2, \emptyset)$, every
-triple $(X_1, X_2, S)$ that is not terminal is replaced by its children. A triple is terminal if
-$|S| > m$, or one of $X_1$ and $X_2$ has less than $\lceil \sqrt{m / \log n} \rceil$ elements, or
-both have at most $m / \log n$ elements, or at most $\varepsilon^2 |X_1| |X_2|$ pairs in
-$X_1 \times X_2$ have their sum outside $S$. In every step $S$ grows by
-$2^{-14} \varepsilon^2 m / \log n$, or one of $X_1$ and $X_2$ shrinks by the factor
-$1 - 2^{-14} \varepsilon^2$. Hence every triple is terminal after more than
-$3 \log n / (2^{-14} \varepsilon^2)$ steps.
+The proof of the container theorem for sumsets `A + B` when `#Y₁ + #Y₂ ≤ n`, `2 ≤ n` and
+`2 ^ 20 / ε ^ 2 * log n < m`. Starting from the triple `(Y₁, Y₂, ∅)`, every triple `(X₁, X₂, S)`
+that is not terminal is replaced by its children. A triple is terminal if `m < #S`, or one of `X₁`
+and `X₂` has less than `⌈√(m / log n)⌉₊` elements, or both have at most `m / log n` elements, or at
+most `ε ^ 2 * (#X₁ * #X₂)` pairs in `X₁ ×ˢ X₂` have their sum outside `S`. In every step `S` grows
+by `2⁻¹ ^ 14 * ε ^ 2 * (m / log n)`, or one of `X₁` and `X₂` shrinks by the factor
+`1 - 2⁻¹ ^ 14 * ε ^ 2`. Hence every triple is terminal after more than
+`3 * (log n / (2⁻¹ ^ 14 * ε ^ 2))` steps.
 -/
 
 public section
@@ -36,52 +37,43 @@ namespace DistinctSummands
 variable {G : Type*} [AddCommGroup G] [DecidableEq G] {Y₁ Y₂ X₁ X₂ S X₁' X₂' S' : Finset G}
   {n m t : ℕ} {ε : ℝ}
 
-/-- A triple $(X_1, X_2, S)$ is terminal if $|S| > m$, or one of $X_1$ and $X_2$ has less than
-$\lceil \sqrt{m / \log n} \rceil$ elements, or $|X_1| \log n \le m$ and $|X_2| \log n \le m$, or
-at most $\varepsilon^2 |X_1| |X_2|$ pairs in $X_1 \times X_2$ have their sum outside $S$. -/
+/-- A triple `(X₁, X₂, S)` is terminal if `m < #S`, or one of `X₁` and `X₂` has less than
+`⌈√(m / log n)⌉₊` elements, or `#X₁ * log n ≤ m` and `#X₂ * log n ≤ m`, or at most
+`ε ^ 2 * (#X₁ * #X₂)` pairs in `X₁ ×ˢ X₂` have their sum outside `S`. -/
 private def IsTerminal (n m : ℕ) (ε : ℝ) (X₁ X₂ S : Finset G) : Prop :=
   m < #S ∨ #X₁ < ⌈√(m / log n)⌉₊ ∨ #X₂ < ⌈√(m / log n)⌉₊ ∨
     (#X₁ * log n ≤ m ∧ #X₂ * log n ≤ m) ∨
-    (#((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S) : ℝ) ≤ ε ^ 2 * (#X₁ * #X₂)
+    #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S) ≤ ε ^ 2 * (#X₁ * #X₂)
 
-/-- A triple $(X_1, X_2, S)$ has progressed $t$ times if there are $g$, $s_1$ and $s_2$ with
-$g + s_1 + s_2 = t$ such that $|S| \ge g \cdot 2^{-14} \varepsilon^2 m / \log n$,
-$|X_1| \le (1 - 2^{-14} \varepsilon^2)^{s_1} |Y_1|$ and
-$|X_2| \le (1 - 2^{-14} \varepsilon^2)^{s_2} |Y_2|$. -/
+/-- A triple `(X₁, X₂, S)` has progressed `t` times if `t` is the sum of a number `g` of steps in
+which `S` has grown and of numbers `s₁` and `s₂` of steps in which `X₁` and `X₂` have shrunk. -/
 private def HasProgress (Y₁ Y₂ : Finset G) (n m : ℕ) (ε : ℝ) (t : ℕ) (X₁ X₂ S : Finset G) :
     Prop :=
   ∃ g s₁ s₂ : ℕ, g + s₁ + s₂ = t ∧ g * (2⁻¹ ^ 14 * ε ^ 2 * (m / log n)) ≤ #S ∧
-    (#X₁ : ℝ) ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) ^ s₁ * #Y₁ ∧
-    (#X₂ : ℝ) ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) ^ s₂ * #Y₂
+    #X₁ ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) ^ s₁ * #Y₁ ∧ #X₂ ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) ^ s₂ * #Y₂
 
 omit [AddCommGroup G] [DecidableEq G] in
-/-- A set that is smaller by the factor $1 - \delta$ than a set of size at most
-$(1 - \delta)^s y$ has size at most $(1 - \delta)^{s + 1} y$. -/
+/-- A set that is smaller by the factor `1 - δ` than a set of size at most `(1 - δ) ^ s * y` has
+size at most `(1 - δ) ^ (s + 1) * y`. -/
 private lemma le_pow_succ_mul {δ a c y : ℝ} {s : ℕ} (hδ : δ ≤ 1) (hc : c ≤ (1 - δ) ^ s * y)
     (h : a ≤ (1 - δ) * c) : a ≤ (1 - δ) ^ (s + 1) * y := by
-  rw [pow_succ' _ s, mul_assoc]
-  exact h.trans (mul_le_mul_of_nonneg_left hc (by linarith))
+  grw [h, pow_succ' _ s, mul_assoc, hc]
 
 omit [AddCommGroup G] [DecidableEq G] in
-/-- A triple $(X_1', X_2', S')$ with $X_1' \subseteq X_1$, $X_2' \subseteq X_2$ and
-$S \subseteq S'$ in which $S'$ is larger than $S$ by $2^{-14} \varepsilon^2 m / \log n$, or one of
-$X_1'$ and $X_2'$ is smaller than $X_1$ or $X_2$ by the factor $1 - 2^{-14} \varepsilon^2$, has
-progressed once more than $(X_1, X_2, S)$. -/
+/-- A triple `(X₁', X₂', S')` with `X₁' ⊆ X₁`, `X₂' ⊆ X₂` and `S ⊆ S'` in which `S'` is larger than
+`S` by `2⁻¹ ^ 14 * ε ^ 2 * (m / log n)`, or one of `X₁'` and `X₂'` is smaller than `X₁` or `X₂` by
+the factor `1 - 2⁻¹ ^ 14 * ε ^ 2`, has progressed once more than `(X₁, X₂, S)`. -/
 private lemma HasProgress.succ (hε : 0 < ε) (hε' : ε < 1 / 4)
     (hp : HasProgress Y₁ Y₂ n m ε t X₁ X₂ S) (hX₁ : X₁' ⊆ X₁) (hX₂ : X₂' ⊆ X₂) (hS : S ⊆ S')
-    (h : #S + 2⁻¹ ^ 14 * ε ^ 2 * (m / log n) ≤ #S' ∨
-      (#X₁' : ℝ) ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₁ ∨
-      (#X₂' : ℝ) ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₂) :
+    (h : #S + 2⁻¹ ^ 14 * ε ^ 2 * (m / log n) ≤ #S' ∨ #X₁' ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₁ ∨
+      #X₂' ≤ (1 - 2⁻¹ ^ 14 * ε ^ 2) * #X₂) :
     HasProgress Y₁ Y₂ n m ε (t + 1) X₁' X₂' S' := by
   obtain ⟨g, s₁, s₂, rfl, hg, hs₁, hs₂⟩ := hp
-  have hX₁' : (#X₁' : ℝ) ≤ #X₁ := mod_cast card_le_card hX₁
-  have hX₂' : (#X₂' : ℝ) ≤ #X₂ := mod_cast card_le_card hX₂
-  have hS' : (#S : ℝ) ≤ #S' := mod_cast card_le_card hS
   have hδ : 2⁻¹ ^ 14 * ε ^ 2 ≤ 1 := by nlinarith
   obtain h | h | h := h
-  · exact ⟨g + 1, s₁, s₂, by grind, by grind, hX₁'.trans hs₁, hX₂'.trans hs₂⟩
-  · exact ⟨g, s₁ + 1, s₂, by grind, hg.trans hS', le_pow_succ_mul hδ hs₁ h, hX₂'.trans hs₂⟩
-  · exact ⟨g, s₁, s₂ + 1, by grind, hg.trans hS', hX₁'.trans hs₁, le_pow_succ_mul hδ hs₂ h⟩
+  · exact ⟨g + 1, s₁, s₂, by grind, by grind, by grw [hX₁, hs₁], by grw [hX₂, hs₂]⟩
+  · exact ⟨g, s₁ + 1, s₂, by grind, by grw [hg, hS], le_pow_succ_mul hδ hs₁ h, by grw [hX₂, hs₂]⟩
+  · exact ⟨g, s₁, s₂ + 1, by grind, by grw [hg, hS], by grw [hX₁, hs₁], le_pow_succ_mul hδ hs₂ h⟩
 
 /-- The successors of a triple: the triple itself if it is terminal, its children otherwise. -/
 private lemma exists_successors (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n)
@@ -107,8 +99,8 @@ private lemma exists_successors (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n
     · intro A hA B hB I hI _ _
       exact ⟨X₁, X₂, S, mem_singleton_self _, hI, hA, hB⟩
   obtain ⟨-, hb₁, hb₂, hXm, hmiss⟩ : ¬m < #S ∧ ⌈√(m / log n)⌉₊ ≤ #X₁ ∧
-      ⌈√(m / log n)⌉₊ ≤ #X₂ ∧ ((m : ℝ) < #X₁ * log n ∨ (m : ℝ) < #X₂ * log n) ∧
-      ε ^ 2 * (#X₁ * #X₂ : ℝ) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S) := by
+      ⌈√(m / log n)⌉₊ ≤ #X₂ ∧ (m < #X₁ * log n ∨ m < #X₂ * log n) ∧
+      ε ^ 2 * (#X₁ * #X₂) < #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S) := by
     simpa only [IsTerminal, not_or, not_and_or, not_le, not_lt] using hp
   obtain ⟨𝒞, h𝒞, hsub, hcov⟩ := exists_children hε hε' hn hY hm hX₁ hX₂ hS hb₁ hb₂ hXm hmiss
   refine ⟨𝒞, h𝒞, ?_, ?_, hcov⟩
@@ -119,7 +111,7 @@ private lemma exists_successors (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n
     obtain ⟨hq₁, hq₂, hSq, -, h⟩ := hsub X₁' X₂' S' hq
     exact .inr ((ht.resolve_left hp).succ hε hε' hq₁ hq₂ hSq h)
 
-/-- The family of triples after $t$ steps of the iteration. -/
+/-- The family of triples after `t` steps of the iteration. -/
 private lemma exists_level (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n) (hY : #Y₁ + #Y₂ ≤ n)
     (hm : 2 ^ 20 / ε ^ 2 * log n < m) (t : ℕ) :
     ∃ 𝒜 : Finset (Finset G × Finset G × Finset G),
@@ -146,8 +138,7 @@ private lemma exists_level (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n) (hY
       fun (X₁ X₂ S : Finset G) (hXS : X₁ ⊆ Y₁ ∧ X₂ ⊆ Y₂ ∧ S ⊆ Y₁ + Y₂) ↦
         exists_successors (ε := ε) (m := m) hε hε' hn hY hm hXS
     refine ⟨𝒜.biUnion fun (X₁, X₂, S) ↦ 𝒞 X₁ X₂ S, ?_, ?_, ?_, ?_⟩
-    · rw [pow_succ]
-      refine (card_biUnion_le_card_mul _ _ _ ?_).trans (Nat.mul_le_mul_right _ hcard)
+    · grw [card_biUnion_le_card_mul _ _ ((n ^ 6) ^ ⌈√(m / log n)⌉₊) ?_, hcard, ← pow_succ]
       rintro ⟨X₁, X₂, S⟩ hp
       exact h𝒞 X₁ X₂ S (hsub X₁ X₂ S hp)
     · simp only [mem_biUnion, Prod.exists, forall_exists_index, and_imp]
@@ -181,29 +172,29 @@ private lemma isTerminal_of_hasProgress (hε : 0 < ε) (hε' : ε < 1 / 4) (hn :
       ((eq_zero_of_le_pow_mul (by positivity) hδ (by grind : #Y₂ ≤ n) h hs₂).symm ▸ hb)))
 
 omit [AddCommGroup G] [DecidableEq G] in
-/-- The number of triples after $t \le 3 \log n / (2^{-14} \varepsilon^2) + 1$ steps is at most
-the bound of the container theorem. -/
+/-- The number of triples after at most `3 * (log n / (2⁻¹ ^ 14 * ε ^ 2)) + 1` steps is at most the
+bound of the container theorem. -/
 private lemma cast_card_le_exp (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n)
     (hm : 2 ^ 20 / ε ^ 2 * log n < m) (ht : t ≤ 3 * (log n / (2⁻¹ ^ 14 * ε ^ 2)) + 1)
     {𝒜 : Finset (Finset G × Finset G × Finset G)}
     (h𝒜 : #𝒜 ≤ ((n ^ 6) ^ ⌈√(m / log n)⌉₊) ^ t) :
-    (#𝒜 : ℝ) ≤ exp (2 ^ 24 / ε ^ 2 * √m * log n ^ (3 / 2 : ℝ)) := by
+    #𝒜 ≤ exp (2 ^ 24 / ε ^ 2 * √m * log n ^ (3 / 2 : ℝ)) := by
   refine SumsetContainers.natCast_le_exp_of_le_pow (n := n) (k := 6 * ⌈√(m / log n)⌉₊ * t)
-    (by grind) (h𝒜.trans_eq (by rw [← pow_mul, ← pow_mul, mul_assoc])) ?_
+    (by grind) (by rwa [pow_mul, pow_mul]) ?_
   push_cast
   exact six_mul_mul_mul_le hε hε' (SumsetContainers.half_le_log_natCast hn) hm
     (Nat.cast_nonneg _) (Nat.ceil_lt_add_one (sqrt_nonneg _)).le ht
 
-/-- The container theorem for sumsets with distinct summands when $|Y_1| + |Y_2| \le n$,
-$2 \le n$ and $m > 2^{20} \varepsilon^{-2} \log n$. -/
+/-- The container theorem for sumsets with distinct summands when `#Y₁ + #Y₂ ≤ n`, `2 ≤ n` and
+`2 ^ 20 / ε ^ 2 * log n < m`. -/
 lemma exists_containers_of_lt (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n) (hY : #Y₁ + #Y₂ ≤ n)
     (hm : 2 ^ 20 / ε ^ 2 * log n < m) :
     ∃ 𝒜 : Finset (Finset G × Finset G × Finset G),
-      (#𝒜 : ℝ) ≤ exp (2 ^ 24 / ε ^ 2 * √m * log n ^ (3 / 2 : ℝ)) ∧
+      #𝒜 ≤ exp (2 ^ 24 / ε ^ 2 * √m * log n ^ (3 / 2 : ℝ)) ∧
       (∀ X₁ X₂ S, (X₁, X₂, S) ∈ 𝒜 → X₁ ⊆ Y₁ ∧ X₂ ⊆ Y₂ ∧ S ⊆ Y₁ + Y₂ ∧ #S ≤ m ∧
         ((#X₁ * log n ≤ m ∧ #X₂ * log n ≤ m) ∨
-          (#((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S) : ℝ) ≤ ε ^ 2 * (#X₁ * #X₂))) ∧
-      ∀ A ⊆ Y₁, ∀ B ⊆ Y₂, (m : ℝ) ≤ #A ^ 2 * log n → (m : ℝ) ≤ #B ^ 2 * log n →
+          #((X₁ ×ˢ X₂).filter fun (a, b) ↦ a + b ∉ S) ≤ ε ^ 2 * (#X₁ * #X₂))) ∧
+      ∀ A ⊆ Y₁, ∀ B ⊆ Y₂, m ≤ #A ^ 2 * log n → m ≤ #B ^ 2 * log n →
         ∀ I : Finset G, A + B ⊆ I → #I ≤ m →
         ∃ X₁ X₂ S, (X₁, X₂, S) ∈ 𝒜 ∧ S ⊆ I ∧ A ⊆ X₁ ∧ B ⊆ X₂ := by
   obtain ⟨𝒜, hcard, hsub, hprog, hcov⟩ := exists_level (ε := ε) hε hε' hn hY hm

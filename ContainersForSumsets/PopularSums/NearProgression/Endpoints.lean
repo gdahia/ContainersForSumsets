@@ -12,24 +12,29 @@ import ContainersForSumsets.PopularSums.NearProgression.Parts
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Translates of the middle part that carry most popular sums
 
-Let $A$, $B$, $C$ be ordered parts of a finite set $S$ of integers with $|A| = |C| = t$, and write
-$r(x)$ for the number of representations of $x$ as a sum of two elements of $S$. There are
-$a \in A$ and $c \in C$ such that the sum of $\min(r(x), t)$ over the $x \in S + S$ outside the
-translates $a + B$ and $c + B$ is at most $2 \sum_{x \in S + S} \min(r(x), t) - 4 t |B|$.
+Let `A`, `B`, `C` be ordered parts of a finite set `S` of integers with `#A = t` and `#C = t`, and
+write `r x` for the number of representations of `x` as a sum of two elements of `S`. There are
+`a ∈ A` and `c ∈ C` such that the sum of `min (r x) t` over the `x ∈ S + S` outside the translates
+`a + B` and `c + B` is at most `2 * ∑ x ∈ S + S, min (r x) t - 4 * t * #B`.
 
-The argument counts additive quadruples. Write $f(x)$ for the number of representations
-$x = a + b$ with $a \in A$ and $b \in B$. Then
-$\sum_x f(x)^2 = \sum_{a \in A} \sum_{b \in B} f(a + b)$, so some $a \in A$ has
-$\sum_{b \in B} f(a + b) \ge \sum_x f(x)^2 / |A|$, and $f(x)^2$ is bounded below in terms of
-$\min(2 f(x), |A|)$.
+The argument counts additive quadruples. Write `f x` for the number of representations `x = a + b`
+with `a ∈ A` and `b ∈ B`. Then `∑ x, f x ^ 2` equals `∑ a ∈ A, ∑ b ∈ B, f (a + b)`, so some `a ∈ A`
+has `∑ x, f x ^ 2 ≤ #A * ∑ b ∈ B, f (a + b)`, and `f x ^ 2` is bounded below in terms of
+`min (2 * f x) #A`.
+
+## Main statements
+
+* `PopularSums.exists_sum_sdiff_image_add_le`: the existence of `a` and `c`.
 -/
 
 public section
@@ -43,8 +48,8 @@ section AddCommGroup
 
 variable {G : Type*} [AddCommGroup G] [DecidableEq G] {A B U : Finset G}
 
-/-- Summing a weight $w(x)$ over the representations $x = a + b$ with $a \in A$ and $b \in B$ is
-the same as summing $w(a + b)$ over the pairs $(a, b)$. -/
+/-- Summing a weight `w x` over the representations `x = a + b` with `a ∈ A` and `b ∈ B` is the same
+as summing `w (a + b)` over the pairs `(a, b)`. -/
 private lemma sum_addConvolution_mul (h : A + B ⊆ U) (w : G → ℕ) :
     ∑ x ∈ U, A.addConvolution B x * w x = ∑ a ∈ A, ∑ b ∈ B, w (a + b) := by
   rw [← sum_product', ← sum_fiberwise_of_maps_to'
@@ -59,9 +64,9 @@ private lemma two_mul_mul_le_sq_add (s t : ℕ) : 2 * t * s ≤ s ^ 2 + t * min 
   · rw [min_eq_right h]
     nlinarith [sq_nonneg ((s : ℤ) - t)]
 
-/-- Write $f(x)$ for the number of representations $x = a + b$ with $a \in A$ and $b \in B$. If
-$A$ is nonempty, then some $a \in A$ satisfies
-$2 |A| |B| \le \sum_{b \in B} f(a + b) + \sum_x \min(2 f(x), |A|)$. -/
+/-- Write `f x` for the number of representations `x = a + b` with `a ∈ A` and `b ∈ B`. If `A` is
+nonempty, then some `a ∈ A` satisfies
+`2 * #A * #B ≤ ∑ b ∈ B, f (a + b) + ∑ x ∈ U, min (2 * f x) #A`. -/
 private lemma exists_two_mul_card_mul_card_le (hA : A.Nonempty) (h : A + B ⊆ U) :
     ∃ a ∈ A, 2 * #A * #B ≤ ∑ b ∈ B, A.addConvolution B (a + b) +
       ∑ x ∈ U, min (2 * A.addConvolution B x) #A := by
@@ -79,27 +84,27 @@ end AddCommGroup
 
 variable {S A B C : Finset ℤ} {t : ℕ}
 
-/-- For ordered parts $A$, $B$, $C$ of $S$ with $A$ and $C$ of size at most $t$, the
-representations in $A + B$ along $a + B$ and those in $B + C$ along $c + B$ are at most the sum
-of the truncated numbers of representations in $S + S$ over the two translates. -/
+/-- For ordered parts `A`, `B`, `C` of `S` with `A` and `C` of size at most `t`, the representations
+in `A + B` along `a + B` and those in `B + C` along `c + B` are at most the sum of the truncated
+numbers of representations in `S + S` over the two translates. -/
 private lemma sum_addConvolution_add_le_sum_union (hA : A ⊆ S) (hB : B ⊆ S) (hC : C ⊆ S)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a < b) (hBC : ∀ b ∈ B, ∀ c ∈ C, b < c) (hAt : #A ≤ t)
     (hCt : #C ≤ t) (a c : ℤ) :
     ∑ b ∈ B, A.addConvolution B (a + b) + ∑ b ∈ B, B.addConvolution C (c + b) ≤
       ∑ x ∈ B.image (a + ·) ∪ B.image (c + ·), min (S.addConvolution S x) t := by
-  rw [← sum_image (s := B) (g := (a + ·)) (f := A.addConvolution B) (by simp),
-    ← sum_image (s := B) (g := (c + ·)) (f := B.addConvolution C) (by simp)]
-  refine (add_le_add (sum_le_sum_of_subset (subset_union_left (s₂ := B.image (c + ·))))
-    (sum_le_sum_of_subset (subset_union_right (s₁ := B.image (a + ·))))).trans ?_
-  rw [← sum_add_distrib]
+  grw [← sum_image (s := B) (g := (a + ·)) (f := A.addConvolution B) (by simp),
+    ← sum_image (s := B) (g := (c + ·)) (f := B.addConvolution C) (by simp),
+    sum_le_sum_of_subset (f := A.addConvolution B) (subset_union_left (s₂ := B.image (c + ·))),
+    sum_le_sum_of_subset (f := B.addConvolution C) (subset_union_right (s₁ := B.image (a + ·))),
+    ← sum_add_distrib]
   apply sum_le_sum
   intro x _
   exact addConvolution_add_le_min hA hB hC hAB hBC hAt hCt x
 
-/-- For ordered parts $A$, $B$, $C$ of $S$ with $|A| = |C| = t$, there are $a \in A$ and
-$c \in C$ such that the translates $a + B$ and $c + B$ carry all but
-$2 \sum_x \min(r(x), t) - 4 t |B|$ of the sum of the truncated numbers of representations $r(x)$
-in $S + S$. -/
+/-- For ordered parts `A`, `B`, `C` of `S` with `#A = t` and `#C = t`, there are `a ∈ A` and `c ∈ C`
+such that the translates `a + B` and `c + B` carry all but
+`2 * ∑ x ∈ S + S, min (r x) t - 4 * t * #B` of the sum of the truncated numbers of representations
+`r x` in `S + S`. -/
 lemma exists_sum_sdiff_image_add_le (ht : 0 < t) (hA : A ⊆ S) (hB : B ⊆ S) (hC : C ⊆ S)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a < b) (hBC : ∀ b ∈ B, ∀ c ∈ C, b < c) (hAt : #A = t)
     (hCt : #C = t) :

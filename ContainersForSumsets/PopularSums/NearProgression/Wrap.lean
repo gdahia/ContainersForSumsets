@@ -8,25 +8,31 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Combinatorics.Additive.Convolution
 public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.ZMod.Defs
 import ContainersForSumsets.PopularSums.NearProgression.Endpoints
 import ContainersForSumsets.PopularSums.NearProgression.Parts
-public import Mathlib.Data.ZMod.Defs
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Wrapping a set of integers with few popular sums around a cyclic group
 
-Proposition 2.1 of Mazur, *A structure theorem for sets of small popular doubling*. Let $S$ be a
-finite set of integers with at least $2 t$ elements and write $r(x)$ for the number of
-representations of $x$ as a sum of two elements of $S$. There are an integer $a$, a positive
-integer $n$ and a subset $S_0$ of $S$ in the interval $[a, a + n)$ that misses fewer than $2 t$
-elements of $S$, such that the image $S'$ of $S_0$ in `ZMod n` satisfies
-$\sum_y \min(r'(y), t) \le 2 \sum_x \min(r(x), t) - 3 t |S| + 6 t^2$, where $r'(y)$ is the
-number of representations of $y$ as a sum of two elements of $S'$.
+Proposition 2.1 of Mazur, *A structure theorem for sets of small popular doubling*. Let `S` be a
+finite set of integers with at least `2 * t` elements and write `r x` for the number of
+representations of `x` as a sum of two elements of `S`. There are an integer `a`, a positive integer
+`n` and a subset `S₀` of `S` in the interval `Ico a (a + n)` that misses fewer than `2 * t` elements
+of `S`, such that the sum of `min (r' y) t` over `y` is at most
+`2 * ∑ x ∈ S + S, min (r x) t - 3 * t * #S + 6 * t ^ 2`, where `r' y` is the number of
+representations of `y` as a sum of two elements of the image of `S₀` in `ZMod n`.
 
-The first part of the file bounds the truncated numbers of representations in the image of a
-set under an additive map. The second part applies it to the reduction modulo $n = c - a$, where
-$a$ and $c$ are the endpoints chosen in `exists_sum_sdiff_image_add_le`.
+The first part of the file bounds the truncated numbers of representations in the image of a set
+under an additive map. The second part applies it to the reduction modulo `c - a`, where `a` and `c`
+are the endpoints chosen in `exists_sum_sdiff_image_add_le`.
+
+## Main statements
+
+* `PopularSums.exists_image_intCast_sum_min_le`: Proposition 2.1 of Mazur.
 -/
 
 public section
@@ -41,9 +47,8 @@ section Image
 variable {G H : Type*} [AddCommGroup G] [AddCommGroup H] [DecidableEq G] [DecidableEq H]
   {φ : G → H} {S S₀ V W : Finset G}
 
-/-- The number of representations of $y$ as a sum of two elements of the image of
-$S_0 \subseteq S$ under an additive map is at most the number of representations in $S + S$ of
-the preimages of $y$. -/
+/-- The number of representations of `y` as a sum of two elements of the image of `S₀ ⊆ S` under an
+additive map is at most the number of representations in `S + S` of the preimages of `y`. -/
 private lemma addConvolution_image_le (hφ : ∀ u v, φ (u + v) = φ u + φ v) (hS : S₀ ⊆ S) (y : H) :
     (S₀.image φ).addConvolution (S₀.image φ) y ≤
       ∑ x ∈ S + S with φ x = y, S.addConvolution S x := by
@@ -53,7 +58,7 @@ private lemma addConvolution_image_le (hφ : ∀ u v, φ (u + v) = φ u + φ v) 
     simp only [mem_filter, mem_product, mem_image] at hq
     obtain ⟨⟨⟨u, hu, rfl⟩, v, hv, rfl⟩, hq⟩ := hq
     exact mem_image.2 ⟨(u, v), by simp [hS hu, hS hv, hφ, hq], rfl⟩
-  refine (card_le_card h).trans (card_image_le.trans ?_)
+  grw [← card_add_eq, h, card_image_le]
   rw [card_eq_sum_card_fiberwise (f := fun ((u, v) : G × G) ↦ u + v)
     (t := {x ∈ S + S | φ x = y})]
   · apply sum_le_sum
@@ -64,7 +69,7 @@ private lemma addConvolution_image_le (hφ : ∀ u v, φ (u + v) = φ u + φ v) 
     obtain ⟨⟨hu, hv⟩, hp⟩ := hp
     exact mem_filter.2 ⟨add_mem_add hu hv, hp⟩
 
-/-- Truncation at $t$ is subadditive. -/
+/-- Truncation at `t` is subadditive. -/
 private lemma min_sum_le {ι : Type*} (s : Finset ι) (f : ι → ℕ) (t : ℕ) :
     min (∑ i ∈ s, f i) t ≤ ∑ i ∈ s, min (f i) t := by
   induction s using Finset.cons_induction with
@@ -81,26 +86,24 @@ private lemma min_addConvolution_image_le (hφ : ∀ u v, φ (u + v) = φ u + φ
   · simp only [hy, ↓reduceIte]
     exact (min_le_right _ _).trans (Nat.le_add_right _ _)
   · simp only [hy, ↓reduceIte, zero_add]
-    refine (min_le_min_right t (addConvolution_image_le hφ hS y)).trans
-      ((min_sum_le _ _ _).trans (sum_le_sum_of_subset ?_))
+    grw [addConvolution_image_le hφ hS y, min_sum_le]
+    apply sum_le_sum_of_subset
     intro x hx
     obtain ⟨hxS, rfl⟩ := mem_filter.1 hx
     exact mem_filter.2 ⟨mem_sdiff.2 ⟨hxS, fun hxW ↦ hy (hW (mem_image_of_mem φ hxW))⟩, rfl⟩
 
-/-- Let $\varphi$ be an additive map and $S_0 \subseteq S$. If the image of $W$ is contained in
-the image of $V$, then the sum of the truncated numbers of representations in
-$\varphi(S_0) + \varphi(S_0)$ is at most $t |V|$ plus the sum of the truncated numbers of
-representations in $S + S$ outside $W$. -/
+/-- Let `φ` be an additive map and `S₀ ⊆ S`. If the image of `W` is contained in the image of `V`,
+then the sum of the truncated numbers of representations in `S₀.image φ + S₀.image φ` is at most
+`t * #V` plus the sum of the truncated numbers of representations in `S + S` outside `W`. -/
 private lemma sum_min_addConvolution_image_le (hφ : ∀ u v, φ (u + v) = φ u + φ v)
     (hS : S₀ ⊆ S) (hW : W.image φ ⊆ V.image φ) (t : ℕ) :
     ∑ y ∈ S₀.image φ + S₀.image φ, min ((S₀.image φ).addConvolution (S₀.image φ) y) t ≤
       t * #V + ∑ x ∈ (S + S) \ W, min (S.addConvolution S x) t := by
-  refine (sum_le_sum_of_subset (subset_union_left (s₂ := ((S + S) \ W).image φ))).trans
-    ((sum_le_sum fun y _ ↦ min_addConvolution_image_le hφ hS hW t y).trans ?_)
-  rw [sum_add_distrib, sum_ite_mem, sum_const, smul_eq_mul,
-    sum_fiberwise_of_maps_to fun x hx ↦ mem_union_right _ (mem_image_of_mem φ hx), mul_comm]
-  exact Nat.add_le_add_right
-    (Nat.mul_le_mul_left t ((card_le_card inter_subset_right).trans card_image_le)) _
+  grw [sum_le_sum_of_subset (subset_union_left (s₂ := ((S + S) \ W).image φ)),
+    sum_le_sum fun y _ ↦ min_addConvolution_image_le hφ hS hW t y, sum_add_distrib, sum_ite_mem,
+    sum_const, smul_eq_mul,
+    sum_fiberwise_of_maps_to fun x hx ↦ mem_union_right _ (mem_image_of_mem φ hx), mul_comm,
+    inter_subset_right, card_image_le]
 
 end Image
 
@@ -121,9 +124,9 @@ private lemma card_lt_card_filter_add (hB : B ⊆ S) (ha : a ∈ S) (hac : a < c
   rw [← Nat.add_one_le_iff, ← card_insert_of_notMem fun h ↦ (haB a h).false]
   exact card_le_card fun x hx ↦ by grind
 
-/-- **Proposition 2.1 of Mazur**. A finite set $S$ of integers with at least $2 t$ elements has a
-subset $S_0$ in an interval $[a, a + n)$ that misses fewer than $2 t$ elements of $S$ and whose
-image in `ZMod n` has few popular sums when $S$ has few popular sums. -/
+/-- **Proposition 2.1 of Mazur**. A finite set `S` of integers with at least `2 * t` elements has a
+subset `S₀` in an interval `Ico a (a + n)` that misses fewer than `2 * t` elements of `S` and whose
+image in `ZMod n` has few popular sums when `S` has few popular sums. -/
 lemma exists_image_intCast_sum_min_le {t : ℕ} (ht : 0 < t) (hS : 2 * t ≤ #S) :
     ∃ (a : ℤ) (n : ℕ) (S₀ : Finset ℤ), n ≠ 0 ∧ S₀ ⊆ S ∧ S₀ ⊆ Ico a (a + n) ∧
       #S < #S₀ + 2 * t ∧

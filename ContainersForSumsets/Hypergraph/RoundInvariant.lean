@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import ContainersForSumsets.Hypergraph.Round
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Invariants of a round
@@ -34,7 +36,7 @@ lemma availAfter_le (τ : ℕ → ℕ → ℝ) (st : RoundState γ κ) (v : γ)
     (L : Multiset (Finset γ × Finset κ)) : availAfter τ st v L ≤ st.avail := by
   classical exact Multiset.filter_le _ _
 
-lemma mem_availAfter :
+private lemma mem_availAfter :
     (e₀, e₁) ∈ availAfter τ st v L ↔ (e₀, e₁) ∈ st.avail ∧ v ∉ e₀ ∧
       ∀ T₀ T₁, T₀ ⊆ e₀ → T₁ ⊆ e₁ → (T₀, T₁) ≠ (∅, ∅) → ¬IsHeavy τ L (T₀, T₁) := by
   classical exact Multiset.mem_filter
@@ -49,8 +51,8 @@ lemma not_isHeavy_of_mem_availAfter (he : (e₀, e₁) ∈ availAfter τ st v L)
   obtain ⟨-, -, h⟩ := mem_availAfter.1 he
   exact h T₀ T₁ h₀ h₁ hT
 
-/-- A step either leaves the state unchanged or processes a vertex $v$ of positive degree in the
-available edges, while fewer than $b$ vertices are selected. -/
+/-- A step either leaves the state unchanged or processes a vertex `v` of positive degree in the
+available edges, while fewer than `b` vertices are selected. -/
 lemma step_eq_or (b : ℕ) (τ : ℕ → ℕ → ℝ) (F : Finset γ) (st : RoundState γ κ) :
     step b τ F st = st ∨ ∃ v, 0 < vdeg st.avail v ∧ #st.sel < b ∧
       step b τ F st =
@@ -70,7 +72,7 @@ lemma runTo_induction {P : RoundState γ κ → Prop} (h₀ : P ⟨G, 0, ∅, �
   | zero => exact h₀
   | succ k ih => exact runTo_succ b τ F G k ▸ h _ ih
 
-lemma step_avail_le (st : RoundState γ κ) : (step b τ F st).avail ≤ st.avail := by
+private lemma step_avail_le (st : RoundState γ κ) : (step b τ F st).avail ≤ st.avail := by
   obtain h | ⟨v, -, -, h⟩ := step_eq_or b τ F st <;> rw [h]
   exact availAfter_le ..
 

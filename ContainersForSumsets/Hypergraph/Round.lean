@@ -9,26 +9,27 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Union
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # One round of the container algorithm
 
 A hypergraph is a multiset of edges `e : Finset γ × Finset κ`. The first component of an edge is
 its *active* part and the second its *passive* part. A round of the algorithm of Morris, Samotij
-and Saxton repeatedly takes a vertex $v$ of maximum degree among the active parts of the
-available edges. If $v \in F$, the vertex is *selected* and the available edges through $v$,
-with $v$ removed, are added to the *link*. Otherwise $v$ is *rejected*. In both cases the edges
-through $v$ leave the available hypergraph, together with the edges containing a pair that
-became heavy in the link. The round stops after $b$ selections or when no available edge has a
-vertex in its active part.
+and Saxton repeatedly takes a vertex `v` of maximum degree among the active parts of the available
+edges. If `v ∈ F`, the vertex is *selected* and the available edges through `v`, with `v` removed,
+are added to the *link*. Otherwise `v` is *rejected*. In both cases the edges through `v` leave the
+available hypergraph, together with the edges containing a pair that became heavy in the link. The
+round stops after `b` selections or when no available edge has a vertex in its active part.
 
 ## Main definitions
 
-* `deg G T`: the number of edges of `G` containing the pair `T`.
-* `vdeg G v`: the number of edges of `G` whose active part contains `v`.
-* `IsHeavy τ L T`: the pair $T = (T_0, T_1)$ has positive degree at least $\tau(|T_0|, |T_1|)$
-  in `L`.
-* `RoundState`, `step`, `run`: the state, one step and the result of a round.
+* `AsymmetricContainers.deg`: the number of edges containing a pair.
+* `AsymmetricContainers.vdeg`: the number of edges whose active part contains a vertex.
+* `AsymmetricContainers.IsHeavy`: the pair `(T₀, T₁)` has positive degree at least `τ #T₀ #T₁`.
+* `AsymmetricContainers.RoundState`, `AsymmetricContainers.step` and `AsymmetricContainers.run`:
+  the state, one step and the result of a round.
 -/
 
 @[expose] public section
@@ -67,13 +68,13 @@ lemma vdeg_le_vdeg_maxVertex {G : Multiset (Finset γ × Finset κ)} (h : ∃ v,
 
 variable [DecidableEq κ]
 
-/-- The number of edges $(e_0, e_1)$ of `G`, with multiplicity, containing the pair
-$(T_0, T_1)$, that is, with $T_0 \subseteq e_0$ and $T_1 \subseteq e_1$. -/
+/-- The number of edges `(e₀, e₁)` of `G`, with multiplicity, containing the pair `(T₀, T₁)`, that
+is, with `T₀ ⊆ e₀` and `T₁ ⊆ e₁`. -/
 def deg (G : Multiset (Finset γ × Finset κ)) : Finset γ × Finset κ → ℕ
   | (T₀, T₁) => G.countP fun (e₀, e₁) ↦ T₀ ⊆ e₀ ∧ T₁ ⊆ e₁
 
-/-- The pair $(T_0, T_1)$ is heavy in `L` for the thresholds $\tau$: its degree in `L` is
-positive and at least $\tau(|T_0|, |T_1|)$. -/
+/-- The pair `(T₀, T₁)` is heavy in `L` for the thresholds `τ`: its degree in `L` is positive and at
+least `τ #T₀ #T₁`. -/
 def IsHeavy (τ : ℕ → ℕ → ℝ) (L : Multiset (Finset γ × Finset κ)) :
     Finset γ × Finset κ → Prop
   | (T₀, T₁) => 0 < deg L (T₀, T₁) ∧ τ #T₀ #T₁ ≤ deg L (T₀, T₁)
@@ -90,22 +91,22 @@ structure RoundState (γ κ : Type*) where
   /-- The rejected vertices. -/
   rej : Finset γ
 
-/-- The link after processing the vertex $v$. If $v \in F$, the available edges through $v$ are
-added with $v$ removed. -/
+/-- The link after processing the vertex `v`. If `v ∈ F`, the available edges through `v` are added
+with `v` removed. -/
 def linkAfter (F : Finset γ) (st : RoundState γ κ) (v : γ) : Multiset (Finset γ × Finset κ) :=
   if v ∈ F then
     st.link + (st.avail.filter fun (e₀, _) ↦ v ∈ e₀).map fun (e₀, e₁) ↦ (e₀.erase v, e₁)
   else st.link
 
 open Classical in
-/-- The available edges after processing the vertex $v$: those that do not contain $v$ in their
+/-- The available edges after processing the vertex `v`: those that do not contain `v` in their
 active part and contain no nonempty pair that is heavy in the new link `L`. -/
 noncomputable def availAfter (τ : ℕ → ℕ → ℝ) (st : RoundState γ κ) (v : γ)
     (L : Multiset (Finset γ × Finset κ)) : Multiset (Finset γ × Finset κ) :=
   st.avail.filter fun (e₀, e₁) ↦ v ∉ e₀ ∧
     ∀ T₀ T₁, T₀ ⊆ e₀ → T₁ ⊆ e₁ → (T₀, T₁) ≠ (∅, ∅) → ¬IsHeavy τ L (T₀, T₁)
 
-/-- One step of a round with at most $b$ selections, thresholds $\tau$ and selection set $F$. -/
+/-- One step of a round with at most `b` selections, thresholds `τ` and selection set `F`. -/
 noncomputable def step (b : ℕ) (τ : ℕ → ℕ → ℝ) (F : Finset γ) (st : RoundState γ κ) :
     RoundState γ κ :=
   open Classical in
@@ -135,7 +136,7 @@ lemma step_of_pos {b : ℕ} {τ : ℕ → ℕ → ℝ} {F : Finset γ} {st : Rou
           else insert (maxVertex st.avail h) st.rej } :=
   (ite_eq_left hb).trans (dite_eq_left h)
 
-/-- The state after $k$ steps of the round on `G`. -/
+/-- The state after `k` steps of the round on `G`. -/
 noncomputable def runTo (b : ℕ) (τ : ℕ → ℕ → ℝ) (F : Finset γ)
     (G : Multiset (Finset γ × Finset κ)) (k : ℕ) : RoundState γ κ :=
   (step b τ F)^[k] ⟨G, 0, ∅, ∅⟩
