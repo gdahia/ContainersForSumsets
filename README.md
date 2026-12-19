@@ -11,7 +11,7 @@ sums of two elements of $J$.
 **Theorem 1.1** (`GivenDoubling.card_filter_le_two_pow_mul_choose_int`). Let $Y$ be a finite set of
 integers, $\delta > 0$ and $K \ge 2$. If $C K (\log \left\lvert Y \right\rvert)^3 \le s$, then
 
-$$\left\lvert \left\lbrace J \subseteq Y : \left\lvert J \right\rvert = s, \thickspace
+$$\left\lvert \left\lbrace J \subseteq Y : \left\lvert J \right\rvert = s, \quad
 \left\lvert J + J \right\rvert \le K s \right\rbrace \right\rvert \le
 2^{\delta s} \binom{\lfloor K s / 2 \rfloor}{s},$$
 
@@ -35,7 +35,7 @@ $(1 + \delta) K s / 2$ terms.
 an abelian group, $\delta > 0$ and $K \ge 2$. If
 $C K (\log \left\lvert Y \right\rvert)^3 \le s$, then
 
-$$\left\lvert \left\lbrace J \subseteq Y : \left\lvert J \right\rvert = s, \thickspace
+$$\left\lvert \left\lbrace J \subseteq Y : \left\lvert J \right\rvert = s, \quad
 \left\lvert J + J \right\rvert \le K s \right\rbrace \right\rvert \le
 2^{\delta s} \binom{\lfloor (K s + \beta) / 2 \rfloor}{s},$$
 
