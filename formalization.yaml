@@ -86,7 +86,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Eight instructions in turn. The first asked the agent to prove the container theorem for
+        Nine instructions in turn. The first asked the agent to prove the container theorem for
         sumsets in a separate repository, in the style of the author's other formalizations, the
         second to prove the main results of the paper there, and the third to extend the
         container theorem to sums of two sets. The fourth asked it to adjust the project to the
@@ -96,8 +96,9 @@ automation:
         the artifact cache setting of Lake. During this task the author chose Theorems 1.1, 1.2
         and 1.3 as the results to present, and asked for a single constant in their statements.
         The seventh asked it to write the arithmetic progression of Theorem 1.2 with pointwise
-        operations on sets, and the eighth to find why the comparator job failed and to replace
-        the calls to grind that caused it.
+        operations on sets, the eighth to find why the comparator job failed and to replace the
+        calls to grind that caused it, and the ninth to record that the author had reviewed the
+        statements.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. For the first three instructions the agent
@@ -139,9 +140,12 @@ fidelity:
     constant 2^120 + (2^18/δ)^6 + 16/δ^2 (GivenDoubling.Structure.C).
 
 review:
-  status: "unchecked"
-  reviewers: []
-  notes: "Unreviewed"
+  status: "self-assessed"
+  reviewers:
+    - "Gabriel Dahia"
+  notes: >-
+    Gabriel Dahia reviewed the statements of Theorems 1.1, 1.2 and 1.3 in Challenge.lean and
+    the definition GivenDoubling.C. The proofs were not reviewed by hand; Lean checks them.
 
 alignment:
   namespace: "GivenDoubling"
