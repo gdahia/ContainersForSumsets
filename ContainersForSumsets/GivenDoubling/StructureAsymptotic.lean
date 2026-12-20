@@ -39,6 +39,23 @@ open scoped Pointwise
 
 namespace GivenDoubling
 
+/-- The constant with which the library proves Theorem 1.2. -/
+noncomputable def Structure.C (δ : ℝ) : ℝ :=
+  2 ^ 120 + (2 ^ 18 / δ) ^ 6 + 16 / δ ^ 2
+
+/-- The constant `Structure.C δ` is at most the constant `C δ` of `Challenge.lean`. -/
+theorem Structure.C_le_C {δ : ℝ} (hδ : 0 < δ) : Structure.C δ ≤ GivenDoubling.C δ := by
+  have hm : 0 < min δ 1 := lt_min hδ one_pos
+  rw [Structure.C, GivenDoubling.C, div_pow, (by norm_num : ((2 : ℝ) ^ 18) ^ 6 = 2 ^ 108)]
+  grw [div_pow_le_div_min_pow (a := 2 ^ 108) hδ (by norm_num) (min_le_left δ 1)
+      (by norm_num : 6 ≤ 18),
+    div_pow_le_div_min_pow (a := 16) hδ (by norm_num) (min_le_left δ 1) (by norm_num : 2 ≤ 18),
+    le_div_self (a := 2 ^ 120) (by norm_num) (by positivity)
+      (pow_le_one₀ hm.le (min_le_right δ 1))]
+  rw [← add_div, ← add_div]
+  gcongr
+  norm_num
+
 /-- If `1 / δ ≤ x`, then `exp (-x) ≤ δ`. -/
 private lemma exp_neg_le_of_one_div_le {δ x : ℝ} (hδ : 0 < δ) (h : 1 / δ ≤ x) :
     exp (-x) ≤ δ := by

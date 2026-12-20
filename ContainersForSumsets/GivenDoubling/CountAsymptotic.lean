@@ -49,6 +49,24 @@ open scoped Pointwise
 
 namespace GivenDoubling
 
+/-- The constant with which the library proves Theorems 1.1 and 1.3. With `θ = min δ 1 / 32` it is
+`2 ^ 38 + 2 * (2 ^ 9 / θ ^ 3) ^ 6 + 8 / θ ^ 2 + 2 ^ 7 / δ ^ 2`. -/
+noncomputable def Count.C (δ : ℝ) : ℝ :=
+  2 ^ 38 + 2 * (2 ^ 9 / (min δ 1 / 32) ^ 3) ^ 6 + 8 / (min δ 1 / 32) ^ 2 + 2 ^ 7 / δ ^ 2
+
+/-- The constant `Count.C δ` is at most the constant `C δ` of `Challenge.lean`. -/
+theorem Count.C_le_C {δ : ℝ} (hδ : 0 < δ) : Count.C δ ≤ GivenDoubling.C δ := by
+  have hm : 0 < min δ 1 := lt_min hδ one_pos
+  rw [Count.C, GivenDoubling.C, (by field_simp; ring : 2 * (2 ^ 9 / (min δ 1 / 32) ^ 3) ^ 6 =
+    2 ^ 145 / min δ 1 ^ 18), (by field_simp; ring : 8 / (min δ 1 / 32) ^ 2 = 2 ^ 13 / min δ 1 ^ 2)]
+  grw [div_pow_le_div_min_pow (a := 2 ^ 13) hδ (by norm_num) le_rfl (by norm_num : 2 ≤ 18),
+    div_pow_le_div_min_pow (a := 2 ^ 7) hδ (by norm_num) (min_le_left δ 1) (by norm_num : 2 ≤ 18),
+    le_div_self (a := 2 ^ 38) (by norm_num) (by positivity)
+      (pow_le_one₀ hm.le (min_le_right δ 1))]
+  rw [← add_div, ← add_div, ← add_div]
+  gcongr
+  norm_num
+
 section AddCommGroup
 
 variable {G : Type*} [AddCommGroup G] [DecidableEq G]

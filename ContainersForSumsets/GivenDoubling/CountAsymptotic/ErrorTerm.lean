@@ -55,6 +55,13 @@ lemma one_div_le_rpow_mul_rpow_mul_sqrt {δ K s L : ℝ} (hδ : 0 < δ) (hK : 1 
     ← le_sqrt_of_sq_le (by grind : (1 / 2 : ℝ) ^ 2 ≤ L)]
   grind
 
+/-- If `0 < δ`, `min δ 1 ≤ b` and `k ≤ 18`, then `a / b ^ k ≤ a / min δ 1 ^ 18`. -/
+lemma div_pow_le_div_min_pow {a b δ : ℝ} {k : ℕ} (hδ : 0 < δ) (ha : 0 ≤ a) (hb : min δ 1 ≤ b)
+    (hk : k ≤ 18) : a / b ^ k ≤ a / min δ 1 ^ 18 := by
+  have hm : 0 < min δ 1 := lt_min hδ one_pos
+  apply div_le_div_of_nonneg_left ha (by positivity)
+  grw [pow_le_pow_of_le_one hm.le (min_le_right δ 1) hk, hb]
+
 /-- The hypothesis `C * K * L ^ 3 ≤ s` holds with a smaller constant. -/
 lemma mul_mul_pow_le_of_le {a C K L s : ℝ} (hK : 0 ≤ K) (hL : 0 ≤ L) (ha : a ≤ C)
     (h : C * K * L ^ 3 ≤ s) : a * K * L ^ 3 ≤ s := by
