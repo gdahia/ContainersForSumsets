@@ -47,10 +47,10 @@ private lemma two_pow_mul_mul_sqrt_le {u K S L : ℝ} (hS : 0 < S) (hL : 0 ≤ L
     (huS : u ^ 6 * S = K) (h : 2 ^ 120 * K * L ^ 3 ≤ S) : 2 ^ 6 * u * √L ≤ 1 / 2 ^ 14 := by
   subst huS
   have h' : 2 ^ 120 * (u ^ 6 * L ^ 3) ≤ 1 :=
-    le_of_mul_le_mul_right (by grind : 2 ^ 120 * (u ^ 6 * L ^ 3) * S ≤ 1 * S) hS
+    le_of_mul_le_mul_right (by linarith : 2 ^ 120 * (u ^ 6 * L ^ 3) * S ≤ 1 * S) hS
   refine le_of_pow_le_pow_left₀ (n := 6) (by norm_num) (by positivity) ?_
   rw [mul_pow, mul_pow, sqrt_pow_six hL]
-  grind
+  linarith
 
 /-- If `u ^ 6 * S = K` and `m ≤ K * S`, then the exponent of the container theorem with
 `ε = 2 ^ 6 * u * √L` is at most `ε * S / 4`. -/
@@ -60,7 +60,8 @@ private lemma div_sq_mul_sqrt_mul_rpow_le {u K S L m : ℝ} (hu : 0 < u) (hS : 0
   subst huS
   rw [SumsetContainers.rpow_three_halves hL.le, mul_pow, sq_sqrt hL.le, div_mul_eq_mul_div,
     div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-  grind [mul_le_mul_of_nonneg_right (sqrt_le_iff.2 ⟨by positivity, by grind⟩ : √m ≤ u ^ 3 * S)
+  linarith [mul_le_mul_of_nonneg_right
+    (sqrt_le_iff.2 ⟨by positivity, by linarith⟩ : √m ≤ u ^ 3 * S)
     (by positivity : 0 ≤ √L * L)]
 
 /-- If `u ^ 6 * S = K` with `2 ≤ K`, `1 ≤ S` and `1 ≤ L`, then
@@ -68,32 +69,32 @@ private lemma div_sq_mul_sqrt_mul_rpow_le {u K S L m : ℝ} (hu : 0 < u) (hS : 0
 private lemma two_pow_mul_pow_le {u K S L : ℝ} (hK : 2 ≤ K) (hS : 1 ≤ S) (hL : 1 ≤ L)
     (huS : u ^ 6 * S = K) : 2 ^ 37 * S ^ 5 ≤ (2 ^ 6 * u * √L * S) ^ 6 := by
   subst huS
-  rw [mul_pow, mul_pow, mul_pow, sqrt_pow_six (by grind)]
-  grind [mul_le_mul_of_nonneg_right
-    (mul_le_mul hK (one_le_pow₀ hL) zero_le_one (by grind) : 2 * 1 ≤ u ^ 6 * S * L ^ 3)
+  rw [mul_pow, mul_pow, mul_pow, sqrt_pow_six (by linarith)]
+  linarith [mul_le_mul_of_nonneg_right
+    (mul_le_mul hK (one_le_pow₀ hL) zero_le_one (by linarith) : 2 * 1 ≤ u ^ 6 * S * L ^ 3)
     (by positivity : 0 ≤ S ^ 5)]
 
 /-- If `2 ^ 37 * S ^ 5 ≤ y ^ 6` and `1 ≤ S`, then `32 ≤ y` and `S ≤ exp y`. -/
 private lemma le_and_le_exp_of_pow_le {S y : ℝ} (hS : 1 ≤ S) (hy : 0 ≤ y)
     (h : 2 ^ 37 * S ^ 5 ≤ y ^ 6) : 32 ≤ y ∧ S ≤ exp y := by
   have hS5 : S ≤ S ^ 5 := le_self_pow₀ hS (by norm_num)
-  refine ⟨le_of_pow_le_pow_left₀ (n := 6) (by norm_num) hy (by grind), ?_⟩
+  refine ⟨le_of_pow_le_pow_left₀ (n := 6) (by norm_num) hy (by linarith), ?_⟩
   grw [← pow_div_factorial_le_exp y hy 6, le_div_iff₀ (by positivity)]
   norm_num [Nat.factorial]
-  grind
+  linarith
 
 /-- The bound `exp 4 ≤ 81`. -/
 private lemma exp_four_le : exp 4 ≤ 81 := by
   have h := pow_le_pow_left₀ (exp_pos 1).le exp_one_lt_three.le 4
   rw [← exp_natCast_mul, Nat.cast_ofNat, mul_one] at h
-  grind
+  linarith
 
 /-- If `s < n` and `2 ^ 120 * K * log n ^ 3 ≤ s` with `2 ≤ K` and `0 < s`, then `4 ≤ log n`. -/
 lemma four_le_log {n s : ℕ} {K : ℝ} (hK : 2 ≤ K) (hs : 0 < s) (hsn : s < n)
     (h : 2 ^ 120 * K * log n ^ 3 ≤ s) : 4 ≤ log n := by
   grw [← hK, ← SumsetContainers.half_le_log_natCast (by grind)] at h
   rw [le_log_iff_exp_le (Nat.cast_pos.2 (by grind))]
-  grind [exp_four_le, (mod_cast hsn : (s : ℝ) < n)]
+  linarith [exp_four_le, (mod_cast hsn : (s : ℝ) < n)]
 
 /-- The parameter `ε = 2 ^ 6 * (K / s) ^ (1 / 6) * √(log n)` of the proof of Theorem 5.1 and the
 estimates that it satisfies. -/
@@ -108,16 +109,16 @@ lemma exists_parameter {n s : ℕ} {K : ℝ} (hK : 2 ≤ K) (hs : 0 < s) (hsn : 
   have huS : ((K / s) ^ (1 / 6 : ℝ)) ^ 6 * s = K := by
     rw [rpow_one_sixth_pow_six (by positivity)]
     field_simp
-  have hx := rpow_mul_rpow_eq_div_rpow_mul (by grind : 0 ≤ K) (by grind : (0 : ℝ) < s)
+  have hx := rpow_mul_rpow_eq_div_rpow_mul (by linarith : 0 ≤ K) (by linarith : (0 : ℝ) < s)
   obtain ⟨hεs, hexp⟩ := le_and_le_exp_of_pow_le hS (by positivity)
-    (two_pow_mul_pow_le (L := log n) hK hS (by grind) huS)
+    (two_pow_mul_pow_le (L := log n) hK hS (by linarith) huS)
   refine ⟨2 ^ 6 * (K / s) ^ (1 / 6 : ℝ) * √(log n), by positivity,
-    two_pow_mul_mul_sqrt_le (by grind) (by grind) huS h, hεs, hexp, ?_, ?_, ?_⟩
+    two_pow_mul_mul_sqrt_le (by linarith) (by linarith) huS h, hεs, hexp, ?_, ?_, ?_⟩
   · rw [hx]
     ring
-  · rw [rpow_seven_sixths (by grind), mul_assoc K, mul_assoc K, hx]
+  · rw [rpow_seven_sixths (by linarith), mul_assoc K, mul_assoc K, hx]
     ring
   · intro m hm
-    exact div_sq_mul_sqrt_mul_rpow_le (by positivity) (by grind) (by grind) huS hm
+    exact div_sq_mul_sqrt_mul_rpow_le (by positivity) (by linarith) (by linarith) huS hm
 
 end GivenDoubling

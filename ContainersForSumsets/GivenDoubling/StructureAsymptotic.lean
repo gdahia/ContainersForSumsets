@@ -67,13 +67,13 @@ private lemma exp_neg_le_of_one_div_le {δ x : ℝ} (hδ : 0 < δ) (h : 1 / δ �
 private lemma two_pow_mul_le_of_div_mul_le {δ x s : ℝ} (hδ : 0 < δ) (hx : 0 ≤ x)
     (h : 2 ^ 18 / δ * x ≤ s) : 2 ^ 15 * x ≤ δ * s := by
   rw [div_mul_eq_mul_div, div_le_iff₀ hδ] at h
-  grind
+  linarith
 
 /-- If `2 ^ 18 / δ * x ≤ s`, then `K * s / 2 + 2 ^ 17 * (K * x) ≤ (1 + δ) * (K * s / 2)`. -/
 private lemma half_add_two_pow_mul_le {δ K x s : ℝ} (hδ : 0 < δ) (hK : 0 ≤ K)
     (h : 2 ^ 18 / δ * x ≤ s) : K * s / 2 + 2 ^ 17 * (K * x) ≤ (1 + δ) * (K * s / 2) := by
   rw [div_mul_eq_mul_div, div_le_iff₀ hδ] at h
-  grind [mul_le_mul_of_nonneg_left h hK]
+  linarith [mul_le_mul_of_nonneg_left h hK]
 
 /-- A set of integers with at most one element is almost in a progression. -/
 private lemma almostInProgression_of_card_le_one {J : Finset ℤ} {τ ℓ : ℝ} (hJ : #J ≤ 1)
@@ -102,13 +102,14 @@ private lemma card_not_almostInProgression_le_of_two_le {δ K C : ℝ} {n s : �
         ¬AlmostInProgression J (δ * s) ((1 + δ) * (K * s / 2))} ≤
       δ * #{J ∈ (Icc (1 : ℤ) n).powersetCard s | #(J + J) ≤ K * s} := by
   have hL := SumsetContainers.half_le_log_natCast hn
-  have hK₀ : 0 ≤ K := by grind
+  have hK₀ : 0 ≤ K := by linarith
   have hx := mul_rpow_mul_rpow_mul_sqrt_le (c := 2 ^ 18 / δ) hK₀ (Nat.cast_nonneg s)
-    (by grind) (mul_mul_pow_le_of_le hK₀ (by grind) hC₂ hs)
-  have hs' := div_four_le_of_mul_mul_pow_le (by grind) hK hL hs
+    (by linarith) (mul_mul_pow_le_of_le hK₀ (by linarith) hC₂ hs)
+  have hs' := div_four_le_of_mul_mul_pow_le (by linarith) hK hL hs
   grw [← exp_neg_le_of_one_div_le hδ (one_div_le_rpow_mul_rpow_mul_sqrt hδ (K := K) (s := s)
-    (L := log n) (by grind) (by grind) (by grind) (by grind)),
-    ← card_not_almostInProgression_le hK (mul_mul_pow_le_of_le hK₀ (by grind) hC₁ hs)]
+    (L := log n) (by linarith) (by linarith) (by linarith)
+      (by linarith [(by ring : 16 / δ ^ 2 = 4 * (4 / δ ^ 2))])),
+    ← card_not_almostInProgression_le hK (mul_mul_pow_le_of_le hK₀ (by linarith) hC₁ hs)]
   gcongr with J
   intro h
   refine h.mono (two_pow_mul_le_of_div_mul_le hδ (by positivity) hx) ?_
@@ -130,8 +131,9 @@ private lemma card_not_almostInProgression_le_mul {n s : ℕ} {δ K : ℝ} (hδ 
     · positivity
     · rintro J hJ ⟨-, h⟩
       exact h (almostInProgression_of_mem_powersetCard hδ hK hn hJ)
-  · exact card_not_almostInProgression_le_of_two_le hδ hn hK (by grind [Structure.C])
-      (by grind [Structure.C]) (by grind [Structure.C]) hs
+  · rw [Structure.C] at hs
+    exact card_not_almostInProgression_le_of_two_le hδ hn hK (by linarith) (by linarith)
+      (by linarith) hs
 
 open Classical in
 /-- **Theorem 1.2**. Let `0 < δ`, `2 ≤ K` and `Structure.C δ * K * log n ^ 3 ≤ s`. Among the sets

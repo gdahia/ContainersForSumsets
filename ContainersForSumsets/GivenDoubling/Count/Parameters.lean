@@ -45,7 +45,7 @@ private lemma two_pow_mul_div_lt (hs : 0 < s) (hx6 : x ^ 6 = K * s ^ 5 * L ^ 3)
     (h : 2 ^ 36 * K * L ^ 3 < s) : 2 ^ 4 * x / s < 1 / 4 := by
   refine lt_of_pow_lt_pow_left₀ 6 (by norm_num) ?_
   rw [div_pow, mul_pow, hx6, div_lt_iff₀ (by positivity)]
-  grind [mul_lt_mul_of_pos_right h (pow_pos hs 5)]
+  linarith [mul_lt_mul_of_pos_right h (pow_pos hs 5)]
 
 /-- If `x ^ 6 = K * s ^ 5 * L ^ 3` and `m ≤ K * s`, then the exponent of the container theorem with
 `ε = 2 ^ 4 * x / s` is at most `2 ^ 8 * x`. -/
@@ -82,20 +82,20 @@ lemma one_add_four_mul_mul_eq (hs : 0 < s) :
 lemma two_pow_mul_add_mul_div_le (hx : 1 ≤ x) (hs : 0 < s) (hK : 2 < K) (hβ : 0 ≤ β) :
     2 ^ 8 * x + (2 * (2 ^ 4 * x / s) * ((K * s + β) / 2) + 1) * (s / ((K * s + β) / 2 - s)) ≤
       2 ^ 9 * (K / (K - 2)) * x := by
-  have hd : 0 < (K * s + β) / 2 - s := by grind [mul_pos (sub_pos.2 hK) hs]
+  have hd : 0 < (K * s + β) / 2 - s := by linarith [mul_pos (sub_pos.2 hK) hs]
   have h1 : (K * s + β) / 2 / ((K * s + β) / 2 - s) ≤ K / (K - 2) := by
-    rw [div_le_div_iff₀ hd (by grind)]
-    grind
+    rw [div_le_div_iff₀ hd (by linarith)]
+    linarith
   have h2 : s / ((K * s + β) / 2 - s) ≤ K / (K - 2) := by
-    rw [div_le_div_iff₀ hd (by grind)]
+    rw [div_le_div_iff₀ hd (by linarith)]
     nlinarith [mul_pos (sub_pos.2 hK) hs, mul_nonneg (sub_pos.2 hK).le hβ]
-  have h3 : 1 ≤ K / (K - 2) := (one_le_div₀ (by grind)).2 (by grind)
+  have h3 : 1 ≤ K / (K - 2) := (one_le_div₀ (by linarith)).2 (by linarith)
   rw [(by field_simp :
     (2 * (2 ^ 4 * x / s) * ((K * s + β) / 2) + 1) * (s / ((K * s + β) / 2 - s)) =
       2 ^ 5 * (x * ((K * s + β) / 2 / ((K * s + β) / 2 - s))) + s / ((K * s + β) / 2 - s))]
-  grind [mul_le_mul_of_nonneg_left h1 (by grind : 0 ≤ x),
-    mul_le_mul_of_nonneg_left h3 (by grind : 0 ≤ x),
-    mul_le_mul_of_nonneg_left hx (by grind : 0 ≤ K / (K - 2))]
+  linarith [mul_le_mul_of_nonneg_left h1 (by linarith : 0 ≤ x),
+    mul_le_mul_of_nonneg_left h3 (by linarith : 0 ≤ x),
+    mul_le_mul_of_nonneg_left hx (by linarith : 0 ≤ K / (K - 2))]
 
 /-- The exponent of Theorem 4.1 with the factor `l = log s`. The exponent
 `(c * (s + 1) + 1) * (1 + l)` from the ratio of binomial coefficients has `c = 2 * ε`. -/
@@ -103,9 +103,9 @@ lemma two_pow_mul_add_mul_one_add_le {l : ℝ} (hx : 1 ≤ x) (hs : 0 < s)
     (hε : 2 ^ 4 * x / s < 1 / 4) (hl : 1 ≤ l) :
     2 ^ 8 * x + (2 * (2 ^ 4 * x / s) * (s + 1) + 1) * (1 + l) ≤ 2 ^ 9 * l * x := by
   rw [(by field_simp : 2 * (2 ^ 4 * x / s) * (s + 1) = 2 ^ 5 * x + 2 * (2 ^ 4 * x / s))]
-  grind [mul_le_mul_of_nonneg_right hε.le (by grind : 0 ≤ 1 + l),
-    mul_nonneg (by grind : 0 ≤ x) (by grind : 0 ≤ l - 1),
-    mul_nonneg (by grind : 0 ≤ x - 1) (by grind : 0 ≤ l)]
+  linarith [mul_le_mul_of_nonneg_right hε.le (by linarith : 0 ≤ 1 + l),
+    mul_nonneg (by linarith : 0 ≤ x) (by linarith : 0 ≤ l - 1),
+    mul_nonneg (by linarith : 0 ≤ x - 1) (by linarith : 0 ≤ l)]
 
 variable {n t : ℕ}
 
@@ -118,8 +118,8 @@ lemma two_pow_le_natCast_of_lt (hK : 2 ≤ K) (hn : 2 ≤ n) (ht : 2 ^ 36 * K * 
 /-- If `2 ^ 36 * K * log n ^ 3 < t`, then `2 ≤ log t`. -/
 lemma two_le_log_natCast_of_lt (hK : 2 ≤ K) (hn : 2 ≤ n) (ht : 2 ^ 36 * K * log n ^ 3 < t) :
     2 ≤ log t := by
-  grw [← two_pow_le_natCast_of_lt hK hn ht, log_pow]
-  grind [(by simpa using SumsetContainers.half_le_log_natCast (n := 2) le_rfl : 1 / 2 ≤ log 2)]
+  grw [← two_pow_le_natCast_of_lt hK hn ht, log_pow, Nat.cast_ofNat]
+  linarith [(by simpa using SumsetContainers.half_le_log_natCast (n := 2) le_rfl : 1 / 2 ≤ log 2)]
 
 /-- If `2 ^ 36 * K * log n ^ 3 < t` and `t ≤ n`, then `2 ≤ log n`. -/
 lemma two_le_log_natCast_of_le (hK : 2 ≤ K) (hn : 2 ≤ n) (htn : t ≤ n)
@@ -130,16 +130,16 @@ lemma two_le_log_natCast_of_le (hK : 2 ≤ K) (hn : 2 ≤ n) (htn : t ≤ n)
 /-- The error term of Theorem 4.1 is at least `1` if `2 ^ 36 * K * log n ^ 3 < t` and `t ≤ n`. -/
 lemma one_le_rpow_mul_rpow_mul_sqrt_log (hK : 2 ≤ K) (hn : 2 ≤ n) (htn : t ≤ n)
     (ht : 2 ^ 36 * K * log n ^ 3 < t) : 1 ≤ K ^ (1 / 6 : ℝ) * t ^ (5 / 6 : ℝ) * √(log n) :=
-  one_le_rpow_mul_rpow_mul_sqrt (by grind) (by grind [two_pow_le_natCast_of_lt hK hn ht])
-    (by grind [two_le_log_natCast_of_le hK hn htn ht])
+  one_le_rpow_mul_rpow_mul_sqrt (by linarith) (by linarith [two_pow_le_natCast_of_lt hK hn ht])
+    (by linarith [two_le_log_natCast_of_le hK hn htn ht])
 
 /-- The parameter `ε` of the container theorem is less than `1 / 4` if
 `2 ^ 36 * K * log n ^ 3 < t` and `t ≤ n`. -/
 lemma two_pow_mul_rpow_mul_rpow_mul_sqrt_log_div_lt (hK : 2 ≤ K) (hn : 2 ≤ n) (htn : t ≤ n)
     (ht : 2 ^ 36 * K * log n ^ 3 < t) :
     2 ^ 4 * (K ^ (1 / 6 : ℝ) * t ^ (5 / 6 : ℝ) * √(log n)) / t < 1 / 4 :=
-  two_pow_mul_div_lt (by grind [two_pow_le_natCast_of_lt hK hn ht])
-    (rpow_mul_rpow_mul_sqrt_pow_six (by grind) (Nat.cast_nonneg t)
-      (by grind [two_le_log_natCast_of_le hK hn htn ht])) ht
+  two_pow_mul_div_lt (by linarith [two_pow_le_natCast_of_lt hK hn ht])
+    (rpow_mul_rpow_mul_sqrt_pow_six (by linarith) (Nat.cast_nonneg t)
+      (by linarith [two_le_log_natCast_of_le hK hn htn ht])) ht
 
 end GivenDoubling

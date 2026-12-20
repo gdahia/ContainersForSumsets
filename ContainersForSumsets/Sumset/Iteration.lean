@@ -56,7 +56,7 @@ private lemma HasProgress.succ (hε : 0 < ε) (hε' : ε < 1 / 4)
     HasProgress Y m ε (t + 1) B' A' := by
   obtain ⟨g, s, rfl, hg, hs⟩ := hp
   obtain h | h := h
-  · exact ⟨g + 1, s, by grind, by grind, by grw [hB, hs]⟩
+  · exact ⟨g + 1, s, by grind, by push_cast; linarith, by grw [hB, hs]⟩
   · refine ⟨g, s + 1, by grind, by grw [hg, hA], ?_⟩
     grw [h, pow_succ' _ s, mul_assoc, hs]
     nlinarith
@@ -127,9 +127,9 @@ private lemma isTerminal_of_hasProgress (hε : 0 < ε) (hε' : ε < 1 / 4) (hY :
     (ht : log #Y / (2⁻¹ ^ 13 * ε ^ 2) + log #Y / (2⁻¹ ^ 8 * ε ^ 2) < t)
     (hp : HasProgress Y m ε t B A) : IsTerminal Y m ε B A := by
   obtain ⟨g, s, rfl, hg, hs⟩ := hp
-  have hL : 0 < log #Y := by grind [half_le_log_natCast hY]
-  obtain h | h : log #Y / (2⁻¹ ^ 13 * ε ^ 2) < g ∨ log #Y / (2⁻¹ ^ 8 * ε ^ 2) < s := by
-    grind
+  have hL : 0 < log #Y := by linarith [half_le_log_natCast hY]
+  obtain h | h : log #Y / (2⁻¹ ^ 13 * ε ^ 2) < g ∨ log #Y / (2⁻¹ ^ 8 * ε ^ 2) < s :=
+    lt_or_lt_of_add_lt_add (by rwa [Nat.cast_add] at ht)
   · left
     exact mod_cast lt_of_div_lt_of_mul_le (by positivity) hL (lt_trans (by positivity) hm) h hg
   · obtain h0 : #B = 0 := Nat.lt_one_iff.1 (mod_cast lt_one_of_le_pow_mul (by positivity)

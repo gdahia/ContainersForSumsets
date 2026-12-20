@@ -44,7 +44,7 @@ private lemma cast_card_image_le_exp (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 
       SumsetContainers.card_product_filter_card_le_powerset Y₁ Y₂ m m, ← mul_pow, pow_mul,
       add_one_mul_add_one_le_sq hn hY]
   · push_cast
-    exact two_mul_mul_le hε hε' (by grind [SumsetContainers.half_le_log_natCast hn])
+    exact two_mul_mul_le hε hε' (by linarith [SumsetContainers.half_le_log_natCast hn])
       (by positivity) hm
 
 omit [AddCommGroup G] [DecidableEq G] in

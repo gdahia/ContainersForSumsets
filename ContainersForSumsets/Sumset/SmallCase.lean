@@ -47,7 +47,7 @@ private lemma cast_card_image_le_exp (hε : 0 < ε) (hε' : ε < 1 / 4) (hY : 2 
   refine natCast_le_exp_of_le_pow (by grind)
     (card_image_le.trans (card_filter_card_add_le_pow hY m)) ?_
   push_cast
-  exact two_mul_mul_le hε hε' (by grind [half_le_log_natCast hY]) (by positivity) hm
+  exact two_mul_mul_le hε hε' (by linarith [half_le_log_natCast hY]) (by positivity) hm
 
 /-- Theorem 4.2 when `2 ≤ #Y` and `m ≤ 2 ^ 20 / ε ^ 2 * log #Y`. -/
 lemma exists_containers_of_le (hε : 0 < ε) (hε' : ε < 1 / 4) (hY : 2 ≤ #Y)

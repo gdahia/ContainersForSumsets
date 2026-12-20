@@ -81,12 +81,12 @@ private lemma card_le_exp_mul_choose_floor_add_sq {θ K : ℝ} {s β : ℕ} (Y :
     #{J ∈ Y.powersetCard s | #(J + J) ≤ K * s} ≤
       exp (3 * θ * s) * ⌊((K + θ ^ 2) * s + β) / 2⌋₊.choose s := by
   have hL := SumsetContainers.half_le_log_natCast hY
-  have hx := mul_rpow_mul_rpow_mul_sqrt_le (by positivity) (Nat.cast_nonneg s) (by grind) hs'
-  grw [← two_pow_mul_div_sub_mul_le hθ hθ' (by grind : 2 + θ ^ 2 ≤ K + θ ^ 2) (by positivity) hx,
-    ← card_le_exp_div_mul_choose Y (by grind [pow_pos hθ 2]) ?_ ?_]
+  have hx := mul_rpow_mul_rpow_mul_sqrt_le (by positivity) (Nat.cast_nonneg s) (by linarith) hs'
+  grw [← two_pow_mul_div_sub_mul_le hθ hθ' (by linarith : 2 + θ ^ 2 ≤ K + θ ^ 2) (by positivity) hx,
+    ← card_le_exp_div_mul_choose Y (by linarith [pow_pos hθ 2]) ?_ ?_]
   · gcongr
     exact le_add_of_nonneg_right (sq_nonneg θ)
-  · grind [(by positivity : 0 < (K + θ ^ 2) * log #Y ^ 3)]
+  · linarith [(by positivity : 0 < (K + θ ^ 2) * log #Y ^ 3)]
   · intro H hH hH'
     apply hβ H hH
     grw [hH', rpow_seven_sixths (by positivity), mul_assoc (K + θ ^ 2), mul_assoc (K + θ ^ 2)]
@@ -102,16 +102,16 @@ private lemma card_le_two_rpow_mul_choose_of_le {θ δ K : ℝ} {s β : ℕ} (Y 
       (2 : ℝ) ^ (δ * s) * ⌊(K * s + β) / 2⌋₊.choose s := by
   obtain hY | hY := le_or_gt #Y 1
   · exact card_filter_powersetCard_le_mul_choose _
-      (one_le_rpow one_le_two (mul_nonneg (by grind) (Nat.cast_nonneg s)))
+      (one_le_rpow one_le_two (mul_nonneg (by linarith) (Nat.cast_nonneg s)))
       (le_floor_mul_add_div_two hK s β) (.inl hY)
   have hL := SumsetContainers.half_le_log_natCast hY
   have hC : 0 ≤ (2 ^ 9 / θ ^ 3) ^ 6 := by positivity
   have hC' : 0 ≤ 8 / θ ^ 2 := by positivity
   grw [card_le_exp_mul_choose_floor_add_sq Y (β := β) hθ hθ' hK hY
-    (mul_add_sq_mul_pow_le hθ.le hθ' hK (by norm_num) (by grind) (by grind) hs)
-    (mul_add_sq_mul_pow_le hθ.le hθ' hK hC (by grind) (by grind) hs) ?_,
+    (mul_add_sq_mul_pow_le hθ.le hθ' hK (by norm_num) (by linarith) (by linarith) hs)
+    (mul_add_sq_mul_pow_le hθ.le hθ' hK hC (by linarith) (by linarith) hs) ?_,
     natCast_choose_floor_le_exp_mul_choose_floor hθ hθ' hK
-      (two_le_sq_mul_of_div_four_le hθ (by grind) (div_four_le_of_mul_mul_pow_le (by positivity)
+      (two_le_sq_mul_of_div_four_le hθ (by linarith) (div_four_le_of_mul_mul_pow_le (by positivity)
         hK hL hs))]
   · rw [← mul_assoc]
     grw [exp_mul_exp_le_two_rpow (by positivity), hθδ]
@@ -130,8 +130,8 @@ theorem card_filter_le_two_pow_mul_choose (Y : Finset G) {s β : ℕ} {δ K : �
     #{J ∈ Y.powersetCard s | #(J + J) ≤ K * s} ≤
       (2 : ℝ) ^ (δ * s) * ⌊(K * s + β) / 2⌋₊.choose s := by
   refine card_le_two_rpow_mul_choose_of_le Y (θ := min δ 1 / 32) (by positivity)
-    (by grind [min_le_right δ 1]) (by grind [min_le_left δ 1]) hK ?_ hβ
-  exact mul_mul_pow_le_of_le (by grind) (log_natCast_nonneg _)
+    (by linarith [min_le_right δ 1]) (by linarith [min_le_left δ 1]) hK ?_ hβ
+  exact mul_mul_pow_le_of_le (by linarith) (log_natCast_nonneg _)
     (le_add_of_nonneg_right (by positivity)) hs
 
 end AddCommGroup
@@ -159,8 +159,8 @@ theorem card_filter_le_two_pow_mul_choose_int (Y : Finset ℤ) {s : ℕ} {δ K :
   · exact card_filter_powersetCard_le_mul_choose _ (one_le_rpow one_le_two (by positivity))
       (le_floor_mul_div_two hK s) (.inl hY)
   have h := card_le_two_rpow_mul_choose_of_le Y (β := 1) (θ := min δ 1 / 32) (by positivity)
-    (by grind [min_le_right δ 1]) (by grind [min_le_left δ 1] : _ ≤ δ / 2) hK
-    (mul_mul_pow_le_of_le (by grind) (log_natCast_nonneg _)
+    (by linarith [min_le_right δ 1]) (by linarith [min_le_left δ 1] : _ ≤ δ / 2) hK
+    (mul_mul_pow_le_of_le (by linarith) (log_natCast_nonneg _)
       (le_add_of_nonneg_right (by positivity)) hs)
     fun _ hH _ ↦ Int.natCard_addSubgroup_le_one_of_finite hH
   rw [Nat.cast_one] at h

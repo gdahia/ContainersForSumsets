@@ -47,26 +47,26 @@ private lemma mul_add_sq_mul_sq_le {ε W b t : ℝ} (hε : 0 < ε) (hε' : ε �
   have hb₀ : 0 < b := by nlinarith
   have hεW : 0 < ε * W := mul_pos hε hW
   have h : (1 + ε) * W ≤ (2 + 8 * ε) * b := by
-    grind [mul_lt_mul_of_pos_left hb (by positivity : 0 < 2 + 8 * ε),
+    linarith [mul_lt_mul_of_pos_left hb (by positivity : 0 < 2 + 8 * ε),
       mul_le_mul_of_nonneg_right hε' hεW.le]
-  grind [pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hb' hε.le) 2,
+  linarith [pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hb' hε.le) 2,
     mul_le_mul_of_nonneg_left ht hεW.le, mul_le_mul_of_nonneg_right h (hεW.le.trans ht)]
 
 /-- If `(1 - ε) * W / 2 < b` and `t ≤ 2 * ε * W`, then `8 * ε * b + 5 * t ≤ b / 4`. -/
 private lemma eight_mul_mul_add_five_mul_le {ε W b t : ℝ} (hε : 0 ≤ ε) (hε' : ε ≤ 1 / 2 ^ 14)
     (hW : 0 ≤ W) (hb : (1 - ε) * W / 2 < b) (ht : t ≤ 2 * ε * W) :
     8 * ε * b + 5 * t ≤ b / 4 := by
-  have hb4 : W ≤ 4 * b := by grind [mul_le_mul_of_nonneg_right hε' hW]
-  grind [mul_le_mul_of_nonneg_left hb4 hε,
-    mul_le_mul_of_nonneg_right hε' (by grind : 0 ≤ b)]
+  have hb4 : W ≤ 4 * b := by linarith [mul_le_mul_of_nonneg_right hε' hW]
+  linarith [mul_le_mul_of_nonneg_left hb4 hε,
+    mul_le_mul_of_nonneg_right hε' (by linarith : 0 ≤ b)]
 
 /-- If `b ≤ (1 / 2 + ε) * (W + 1)` and `t ≤ 2 * ε * W`, then
 `(1 + 2 * (8 * ε)) * b + 6 * t ≤ W / 2 + 2 ^ 11 * ε * W`. -/
 private lemma add_six_mul_le {ε W b t : ℝ} (hε : 0 ≤ ε) (hε' : ε ≤ 1 / 4) (hW : 1 ≤ ε * W)
     (hb : b ≤ (1 / 2 + ε) * (W + 1)) (ht : t ≤ 2 * ε * W) :
     (1 + 2 * (8 * ε)) * b + 6 * t ≤ W / 2 + 2 ^ 11 * ε * W := by
-  grind [mul_le_mul_of_nonneg_left hb (by positivity : 0 ≤ 1 + 2 * (8 * ε)),
-    mul_le_mul_of_nonneg_right hε' (by grind : 0 ≤ ε * W), mul_le_mul_of_nonneg_right hε' hε]
+  linarith [mul_le_mul_of_nonneg_left hb (by positivity : 0 ≤ 1 + 2 * (8 * ε)),
+    mul_le_mul_of_nonneg_right hε' (by linarith : 0 ≤ ε * W), mul_le_mul_of_nonneg_right hε' hε]
 
 /-- The hypothesis of the theorem of Mazur for a large container. -/
 private lemma cast_sum_min_addConvolution_le {A B : Finset ℤ} {ε W : ℝ} {t : ℕ} (hε : 0 < ε)
@@ -85,14 +85,16 @@ private lemma exists_progression_of_le_of_le {A B : Finset ℤ} {ε W : ℝ} {t 
     ∃ (a d : ℤ) (L : ℕ), L ≤ W / 2 + 2 ^ 11 * ε * W ∧
       #(B \ (a +ᵥ range L • {d})) ≤ 5 * ε * W := by
   have hW₀ : 0 < W := by nlinarith
-  have hε₄ : ε ≤ 1 / 4 := by grind
+  have hε₄ : ε ≤ 1 / 4 := by linarith
   obtain ⟨a, d, L, hL, hT⟩ := PopularSums.exists_progression_of_sum_min_addConvolution_le (S := B)
-    (δ := 8 * ε) (Nat.cast_pos.1 (by grind : (0 : ℝ) < t)) (by positivity)
+    (δ := 8 * ε) (Nat.cast_pos.1 (by linarith : (0 : ℝ) < t)) (by positivity)
     (eight_mul_mul_add_five_mul_le hε.le hε' hW₀.le hB ht')
     (cast_sum_min_addConvolution_le hε hε₄ hW₀ hA hB
-      (by grind [mul_le_mul_of_nonneg_right hε' hW₀.le]) ht h)
-  refine ⟨a, d, L, hL.trans (add_six_mul_le hε.le hε₄ (by grind) hb ht'), ?_⟩
-  grind [(mod_cast hT : (2 * #(B \ (a +ᵥ range L • {d})) : ℝ) ≤ 5 * t)]
+      (by linarith [mul_le_mul_of_nonneg_right hε' hW₀.le]) ht h)
+  refine ⟨a, d, L, hL.trans (add_six_mul_le hε.le hε₄ (by linarith) hb ht'), ?_⟩
+  rw [← Nat.cast_le (α := ℝ)] at hT
+  push_cast at hT
+  linarith
 
 /-- A large container `B` has at most `W / 2 + ε * W + 1` elements, and all but at most
 `5 * ε * W` of them lie in a progression with at most `W / 2 + 2 ^ 11 * ε * W` terms. -/
@@ -104,11 +106,11 @@ lemma exists_progression_of_card_filter_add_notMem_le {A B : Finset ℤ} {ε W :
   have hW₀ : 0 < W := by nlinarith
   have hb : #B ≤ (1 / 2 + ε) * (W + 1) := by
     grw [← hA]
-    exact cast_card_le_of_card_filter_add_notMem_le hε (by grind)
-      (by grind [mul_lt_mul_of_pos_left hB hε, mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_right hε' hW₀.le) hε.le]) h
-  refine ⟨by grind, exists_progression_of_le_of_le hε hε' hW hA hB hb ?_
+    exact cast_card_le_of_card_filter_add_notMem_le hε (by linarith)
+      (by linarith [mul_lt_mul_of_pos_left hB hε,
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hε' hW₀.le) hε.le]) h
+  refine ⟨by linarith, exists_progression_of_le_of_le hε hε' hW hA hB hb ?_
     (Nat.floor_le (by positivity)) h⟩
-  grind [Nat.lt_floor_add_one (2 * ε * W)]
+  linarith [Nat.lt_floor_add_one (2 * ε * W)]
 
 end GivenDoubling

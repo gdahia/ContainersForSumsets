@@ -78,13 +78,13 @@ private lemma cast_card_le_exp_mul_card (hK : 2 ≤ K) (hε : 0 < ε) (hε' : ε
   have hKs : 0 ≤ K * s := by positivity
   obtain ⟨𝒜, h𝒜, hprop, hcover⟩ :=
     SumsetContainers.exists_family_card_le_exp_forall_exists_subset ⌊K * s⌋₊ (Icc (1 : ℤ) n) hε
-      (by grind)
+      (by linarith)
   simp only [Int.card_Icc, add_sub_cancel_right, Int.toNat_natCast] at h𝒜 hprop
   grw [cast_card_le_card_mul hK hε hε' hεs hexp hn hcover hprop hℬ, h𝒜, hc _ (Nat.floor_le hKs),
     choose_le_card_of_forall_mem (Nat.floor_le_of_le hKn)
-      (by grind [Nat.floor_le (div_nonneg hKs zero_le_two)]) h𝒥, ← mul_assoc, ← exp_add]
+      (by linarith [Nat.floor_le (div_nonneg hKs zero_le_two)]) h𝒥, ← mul_assoc, ← exp_add]
   gcongr
-  grind
+  linarith
 
 /-- If every member of `ℬ` is almost in a progression, then at most `c` members of `ℬ` are not,
 for every `0 ≤ c`. -/
@@ -117,18 +117,18 @@ private lemma cast_card_le_exp_neg_mul_card (hK : 2 ≤ K) (hs : 2 ^ 120 * K * l
     obtain ⟨hJn, -⟩ := hℬ J hJ
     exact almostInProgression_of_subset_Icc hJn (by positivity) hn
   have hKn : K * s / 2 < n := by
-    grind [(by positivity : 0 ≤ K ^ (7 / 6 : ℝ) * s ^ (5 / 6 : ℝ) * √(log n))]
+    linarith [(by positivity : 0 ≤ K ^ (7 / 6 : ℝ) * s ^ (5 / 6 : ℝ) * √(log n))]
   have hsn : s < n := (Nat.cast_lt (α := ℝ)).1
-    (by grind [mul_le_mul_of_nonneg_right hK (Nat.cast_nonneg (α := ℝ) s)])
+    (by linarith [mul_le_mul_of_nonneg_right hK (Nat.cast_nonneg (α := ℝ) s)])
   obtain ⟨ε, hε, hε', hεs, hexp, hx, hx', hc⟩ := exists_parameter hK hs₀ hsn hs
   rw [hx, hx'] at hℬ
   grw [hx, cast_card_le_exp_mul_card hK hε hε' hεs hexp (four_le_log hK hs₀ hsn hs) hKn.le hc ?_
     h𝒥]
   · gcongr
-    grind
+    linarith
   · intro J hJ
     obtain ⟨hJn, hJs, hJK, hJ⟩ := hℬ J hJ
-    exact ⟨hJn, hJs, hJK, fun h ↦ hJ (h.mono (by grind) (by grind))⟩
+    exact ⟨hJn, hJs, hJK, fun h ↦ hJ (h.mono (by linarith) (by linarith))⟩
 
 open Classical in
 /-- Theorem 5.1 for the predicate `AlmostInProgression`. -/

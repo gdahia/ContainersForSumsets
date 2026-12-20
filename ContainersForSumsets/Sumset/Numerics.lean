@@ -64,10 +64,11 @@ lemma two_mul_mul_le {ε L m : ℝ} (hε : 0 < ε) (hε' : ε < 1 / 4) (hL : 0 �
     rw [div_le_div_iff₀ hε (by positivity)]
     nlinarith
   have h' : 2 * √m ≤ 2 ^ 16 / ε ^ 2 * √L := by
-    grind [mul_le_mul_of_nonneg_right h (sqrt_nonneg L)]
+    grw [hs, ← h]
+    exact le_of_eq (by ring)
   rw [rpow_three_halves hL]
   nth_rw 1 [← mul_self_sqrt hm]
-  grind [mul_le_mul_of_nonneg_right h' (mul_nonneg (sqrt_nonneg m) hL)]
+  linarith [mul_le_mul_of_nonneg_right h' (mul_nonneg (sqrt_nonneg m) hL)]
 
 /-- The bound of `seven_mul_mul_mul_le` in terms of `u = (ε ^ 2)⁻¹` and `w = √(m / L)`. -/
 private lemma seven_mul_mul_mul_le_of_le_add_one {u L w b D : ℝ} (hu : 16 ≤ u) (hL : 1 / 2 ≤ L)
@@ -75,8 +76,8 @@ private lemma seven_mul_mul_mul_le_of_le_add_one {u L w b D : ℝ} (hu : 16 ≤ 
     (hD' : D ≤ 2 ^ 13 * (L * u) + 2 ^ 8 * (L * u) + 1) :
     7 * b * D * L ≤ 2 ^ 16 * u * w * (L * L) := by
   have h : b * D ≤ (1 + 2⁻¹ ^ 12) * w * ((2 ^ 13 + 2 ^ 8 + 1) * (L * u)) :=
-    mul_le_mul (by grind) (by nlinarith) hD (by positivity)
-  grind [mul_le_mul_of_nonneg_right h (by positivity : 0 ≤ L),
+    mul_le_mul (by linarith) (by nlinarith) hD (by positivity)
+  linarith [mul_le_mul_of_nonneg_right h (by positivity : 0 ≤ L),
     (by positivity : 0 ≤ w * (L * u) * L)]
 
 /-- The exponent `7 * b * D * L` of the iteration is at most the exponent of Theorem 4.2 when `m`
@@ -85,14 +86,14 @@ lemma seven_mul_mul_mul_le {ε L m b D : ℝ} (hε : 0 < ε) (hε' : ε < 1 / 4)
     (hm : 2 ^ 20 / ε ^ 2 * L < m) (hb : b ≤ √(m / L) + 1) (hD : 0 ≤ D)
     (hD' : D ≤ L / (2⁻¹ ^ 13 * ε ^ 2) + L / (2⁻¹ ^ 8 * ε ^ 2) + 1) :
     7 * b * D * L ≤ 2 ^ 16 / ε ^ 2 * √m * L ^ (3 / 2 : ℝ) := by
-  have hL0 : 0 < L := by grind
+  have hL0 : 0 < L := by linarith
   have hu : 16 ≤ (ε ^ 2)⁻¹ := by
     rw [le_inv_comm₀ (by norm_num) (by positivity)]
     nlinarith
   rw [div_eq_mul_inv] at hm ⊢
   have hw : 2 ^ 12 ≤ √(m / L) := by
     rw [le_sqrt' (by norm_num), le_div_iff₀ hL0]
-    grind [mul_le_mul_of_nonneg_right hu hL0.le]
+    linarith [mul_le_mul_of_nonneg_right hu hL0.le]
   rw [rpow_three_halves hL0.le, ← div_mul_cancel₀ m hL0.ne', sqrt_mul' _ hL0.le]
   grw [seven_mul_mul_mul_le_of_le_add_one hu hL hw hb hD (by field_simp at hD' ⊢; exact hD')]
   linear_combination -(2 ^ 16 * (ε ^ 2)⁻¹ * √(m / L) * L) * mul_self_sqrt hL0.le

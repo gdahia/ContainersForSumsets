@@ -86,7 +86,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Seven instructions in turn. The first asked the agent to prove the container theorem for
+        Eight instructions in turn. The first asked the agent to prove the container theorem for
         sumsets in a separate repository, in the style of the author's other formalizations, the
         second to prove the main results of the paper there, and the third to extend the
         container theorem to sums of two sets. The fourth asked it to adjust the project to the
@@ -96,7 +96,8 @@ automation:
         the artifact cache setting of Lake. During this task the author chose Theorems 1.1, 1.2
         and 1.3 as the results to present, and asked for a single constant in their statements.
         The seventh asked it to write the arithmetic progression of Theorem 1.2 with pointwise
-        operations on sets.
+        operations on sets, and the eighth to find why the comparator job failed and to replace
+        the calls to grind that caused it.
   spend_usd: "not tracked"
   notes: >-
     Written by an AI agent directed by Gabriel Dahia. For the first three instructions the agent
@@ -108,8 +109,10 @@ automation:
     v4.37.1, rewrote docstrings and proofs across the library, made auxiliary results private,
     reduced Challenge.lean, Solution.lean, the README and this file to the three main
     theorems, and replaced the two constants of Challenge.lean by GivenDoubling.C, which bounds
-    both. Finally, it restated the progressions of Challenge.lean and of the library as
-    a +ᵥ range L • {d}. Every proof is checked by Lean.
+    both. It then restated the progressions of Challenge.lean and of the library as
+    a +ᵥ range L • {d}. Finally, it found that the NanoDa kernel overflowed its stack on proofs
+    by grind of inequalities with large constants, and proved these inequalities with linarith.
+    Every proof is checked by Lean.
 
 fidelity:
   divergences: >-

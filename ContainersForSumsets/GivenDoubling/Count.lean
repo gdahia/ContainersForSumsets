@@ -77,18 +77,20 @@ private lemma card_le_exp_mul_choose_floor (Y : Finset G) {s β : ℕ} {K : ℝ}
       exp (2 ^ 8 * (K ^ (1 / 6 : ℝ) * s ^ (5 / 6 : ℝ) * √(log #Y))) *
         ⌊(1 + 2 * (2 ^ 4 * (K ^ (1 / 6 : ℝ) * s ^ (5 / 6 : ℝ) * √(log #Y)) / s)) *
           ((K * s + β) / 2)⌋₊.choose s := by
-  have hs0 : (0 : ℝ) < s := by grind [two_pow_le_natCast_of_lt hK hY hs]
+  have hs0 : (0 : ℝ) < s := by linarith [two_pow_le_natCast_of_lt hK hY hs]
   have hL := two_le_log_natCast_of_le hK hY hsY hs
   have hx := one_le_rpow_mul_rpow_mul_sqrt_log hK hY hsY hs
   grw [card_le_exp_mul_choose_floor_of_containers Y s (β := β) (by positivity)
     (two_pow_mul_rpow_mul_rpow_mul_sqrt_log_div_lt hK hY hsY hs) hL
     (two_le_two_pow_mul_div_mul hx hs0 hK) ?_]
   · gcongr exp ?_ * _
-    exact two_pow_div_sq_mul_sqrt_mul_rpow_le (by grind) hs0 (by grind) (by grind)
-      (rpow_mul_rpow_mul_sqrt_pow_six (by grind) hs0.le (by grind)) (Nat.floor_le (by positivity))
+    exact two_pow_div_sq_mul_sqrt_mul_rpow_le (by linarith) hs0 (by linarith) (by linarith)
+      (rpow_mul_rpow_mul_sqrt_pow_six (by linarith) hs0.le (by linarith))
+      (Nat.floor_le (by positivity))
   · intro H hH hHc
     apply hβ H hH
-    grw [hHc, one_add_four_mul_mul_eq hs0, rpow_seven_sixths (by grind), mul_assoc K, mul_assoc K]
+    grw [hHc, one_add_four_mul_mul_eq hs0, rpow_seven_sixths (by linarith), mul_assoc K,
+      mul_assoc K]
 
 /-- Theorem 4.1 with `log s` in place of `lambda K s`. -/
 private lemma card_le_exp_log_mul_choose (Y : Finset G) {s β : ℕ} {K : ℝ} (hK : 2 ≤ K)
@@ -104,13 +106,13 @@ private lemma card_le_exp_log_mul_choose (Y : Finset G) {s β : ℕ} {K : ℝ} (
       (le_floor_mul_add_div_two hK s β) h
   have hs0 : (0 : ℝ) < s := lt_of_le_of_lt (by positivity) hs
   grw [card_le_exp_mul_choose_floor Y hK hs hβ hY hsY, choose_floor_le_exp_log_mul_choose_floor
-    (by grind [mul_le_mul_of_nonneg_right hK hs0.le, (β.cast_nonneg : (0 : ℝ) ≤ β)])
+    (by linarith [mul_le_mul_of_nonneg_right hK hs0.le, (β.cast_nonneg : (0 : ℝ) ≤ β)])
     (by positivity)]
   rw [← mul_assoc, ← exp_add]
   gcongr
   exact two_pow_mul_add_mul_one_add_le (one_le_rpow_mul_rpow_mul_sqrt_log hK hY hsY hs) hs0
     (two_pow_mul_rpow_mul_rpow_mul_sqrt_log_div_lt hK hY hsY hs)
-    (by grind [two_le_log_natCast_of_lt hK hY hs])
+    (by linarith [two_le_log_natCast_of_lt hK hY hs])
 
 /-- Theorem 4.1 with `K / (K - 2)` in place of `lambda K s`. -/
 lemma card_le_exp_div_mul_choose (Y : Finset G) {s β : ℕ} {K : ℝ} (hK : 2 < K)
@@ -126,8 +128,8 @@ lemma card_le_exp_div_mul_choose (Y : Finset G) {s β : ℕ} {K : ℝ} (hK : 2 <
       (le_floor_mul_add_div_two hK.le s β) h
   have hs0 : (0 : ℝ) < s := lt_of_le_of_lt (by positivity) hs
   grw [card_le_exp_mul_choose_floor Y hK.le hs hβ hY hsY,
-    choose_floor_le_exp_div_mul_choose_floor (by grind [mul_pos (sub_pos.2 hK) hs0])
-      (by positivity)]
+    choose_floor_le_exp_div_mul_choose_floor
+      (by linarith [mul_pos (sub_pos.2 hK) hs0, (β.cast_nonneg : (0 : ℝ) ≤ β)]) (by positivity)]
   rw [← mul_assoc, ← exp_add]
   gcongr
   exact two_pow_mul_add_mul_div_le (one_le_rpow_mul_rpow_mul_sqrt_log hK.le hY hsY hs) hs0 hK

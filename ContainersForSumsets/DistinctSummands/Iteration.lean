@@ -71,7 +71,8 @@ private lemma HasProgress.succ (hε : 0 < ε) (hε' : ε < 1 / 4)
   obtain ⟨g, s₁, s₂, rfl, hg, hs₁, hs₂⟩ := hp
   have hδ : 2⁻¹ ^ 14 * ε ^ 2 ≤ 1 := by nlinarith
   obtain h | h | h := h
-  · exact ⟨g + 1, s₁, s₂, by grind, by grind, by grw [hX₁, hs₁], by grw [hX₂, hs₂]⟩
+  · exact ⟨g + 1, s₁, s₂, by grind, by push_cast; linarith, by grw [hX₁, hs₁],
+      by grw [hX₂, hs₂]⟩
   · exact ⟨g, s₁ + 1, s₂, by grind, by grw [hg, hS], le_pow_succ_mul hδ hs₁ h, by grw [hX₂, hs₂]⟩
   · exact ⟨g, s₁, s₂ + 1, by grind, by grw [hg, hS], by grw [hX₁, hs₁], le_pow_succ_mul hδ hs₂ h⟩
 
@@ -158,12 +159,15 @@ private lemma isTerminal_of_hasProgress (hε : 0 < ε) (hε' : ε < 1 / 4) (hn :
     (ht : 3 * (log n / (2⁻¹ ^ 14 * ε ^ 2)) < t) (hp : HasProgress Y₁ Y₂ n m ε t X₁ X₂ S) :
     IsTerminal n m ε X₁ X₂ S := by
   obtain ⟨g, s₁, s₂, rfl, hg, hs₁, hs₂⟩ := hp
-  have hL : 0 < log n := by grind [SumsetContainers.half_le_log_natCast hn]
+  have hL : 0 < log n := by linarith [SumsetContainers.half_le_log_natCast hn]
   obtain ⟨hb, -, -⟩ := SumsetContainers.ceil_sqrt_bounds (sixteen_le_div_log hε hε' hn hm)
   have hδ : 2⁻¹ ^ 14 * ε ^ 2 ≤ 1 := by nlinarith
   push_cast at ht
   obtain h | h | h : log n / (2⁻¹ ^ 14 * ε ^ 2) < g ∨ log n / (2⁻¹ ^ 14 * ε ^ 2) < s₁ ∨
-      log n / (2⁻¹ ^ 14 * ε ^ 2) < s₂ := by grind
+      log n / (2⁻¹ ^ 14 * ε ^ 2) < s₂ := by
+    by_contra! h
+    obtain ⟨h₁, h₂, h₃⟩ := h
+    linarith
   · exact .inl (mod_cast SumsetContainers.lt_of_div_lt_of_mul_le (by positivity) hL
       (lt_trans (by positivity) hm) h hg)
   · exact .inr (.inl
@@ -199,12 +203,13 @@ lemma exists_containers_of_lt (hε : 0 < ε) (hε' : ε < 1 / 4) (hn : 2 ≤ n) 
         ∃ X₁ X₂ S, (X₁, X₂, S) ∈ 𝒜 ∧ S ⊆ I ∧ A ⊆ X₁ ∧ B ⊆ X₂ := by
   obtain ⟨𝒜, hcard, hsub, hprog, hcov⟩ := exists_level (ε := ε) hε hε' hn hY hm
     (⌊3 * (log n / (2⁻¹ ^ 14 * ε ^ 2))⌋₊ + 1)
-  have hL : 0 < log n := by grind [SumsetContainers.half_le_log_natCast hn]
+  have hL : 0 < log n := by linarith [SumsetContainers.half_le_log_natCast hn]
   have ht := Nat.lt_floor_add_one (3 * (log n / (2⁻¹ ^ 14 * ε ^ 2)))
   have ht' := Nat.floor_le (by positivity : 0 ≤ 3 * (log n / (2⁻¹ ^ 14 * ε ^ 2)))
   refine ⟨𝒜.filter fun (X₁, X₂, S) ↦
       #S ≤ m ∧ ⌈√(m / log n)⌉₊ ≤ #X₁ ∧ ⌈√(m / log n)⌉₊ ≤ #X₂,
-    cast_card_le_exp hε hε' hn hm (by grind) ((card_filter_le _ _).trans hcard), ?_, ?_⟩
+    cast_card_le_exp hε hε' hn hm (by push_cast; linarith) ((card_filter_le _ _).trans hcard),
+    ?_, ?_⟩
   · intro X₁ X₂ S hp
     obtain ⟨hp, hSm, hb₁, hb₂⟩ := mem_filter.1 hp
     obtain ⟨hX₁, hX₂, hS⟩ := hsub X₁ X₂ S hp
