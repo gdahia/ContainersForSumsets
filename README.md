@@ -8,8 +8,6 @@ sums of two elements of $J$.
 
 ## Results
 
-Throughout, $C = 2^{146} / \min(\delta, 1)^{18}$ (`GivenDoubling.C`).
-
 **Theorem 1.1** (`GivenDoubling.card_filter_le_two_pow_mul_choose_int`). Let $Y$ be a finite set of
 integers, $\delta > 0$ and $K \ge 2$. If $C K (\log \left\lvert Y \right\rvert)^3 \le s$, then
 
@@ -39,11 +37,6 @@ $$\left\lvert \left\lbrace J \subseteq Y : \left\lvert J \right\rvert = s, \quad
 
 where $\beta$ is any natural number that bounds the size of every finite subgroup with at most
 $(1 + \delta) K s$ elements.
-
-The library theorems hold with smaller constants in place of $C$:
-$2^{38} + 2 (2^9 / \theta^3)^6 + 8 / \theta^2 + 2^7 / \delta^2$ with $\theta = \min(\delta, 1) / 32$
-for Theorems 1.1 and 1.3 (`GivenDoubling.Count.C`), and
-$2^{120} + (2^{18} / \delta)^6 + 16 / \delta^2$ for Theorem 1.2 (`GivenDoubling.Structure.C`).
 
 [Challenge.lean](ContainersForSumsetsPalomar/Challenge.lean) contains these three statements in
 terms of Mathlib, under the library names with a prime and with `sorry` placeholders, together with
