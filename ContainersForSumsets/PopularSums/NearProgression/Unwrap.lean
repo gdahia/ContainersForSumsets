@@ -5,6 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Data.Int.Interval
 public import Mathlib.SetTheory.Cardinal.Finite
@@ -32,6 +34,7 @@ Consequently, if `S₀ ⊆ S` lies in the interval and its image in `ZMod n` lie
 public section
 
 open Finset
+open scoped Pointwise
 
 namespace PopularSums
 
@@ -59,9 +62,9 @@ private lemma image_range_subset_filter_dvd {lo hi z₁ d z₀ : ℤ} {q : ℕ} 
 /-- The integers of an interval that lie in a fixed residue class modulo a positive `d` are
 contained in a progression of common difference `d` with as many terms as there are such
 integers. -/
-private lemma exists_filter_dvd_sub_subset_image (lo hi z₁ : ℤ) {d : ℤ} (hd : 0 < d) :
+private lemma exists_filter_dvd_sub_subset_vadd (lo hi z₁ : ℤ) {d : ℤ} (hd : 0 < d) :
     ∃ a : ℤ, {z ∈ Ico lo hi | d ∣ z - z₁} ⊆
-      (range #{z ∈ Ico lo hi | d ∣ z - z₁}).image fun i : ℕ ↦ a + i * d := by
+      a +ᵥ range #{z ∈ Ico lo hi | d ∣ z - z₁} • {d} := by
   obtain hP | hP := {z ∈ Ico lo hi | d ∣ z - z₁}.eq_empty_or_nonempty
   · exact ⟨0, by simp [hP]⟩
   refine ⟨min' _ hP, ?_⟩
@@ -75,7 +78,7 @@ private lemma exists_filter_dvd_sub_subset_image (lo hi z₁ : ℤ) {d : ℤ} (h
   obtain rfl : z = min' _ hP + q * d := by grind
   have hcard := card_le_card (image_range_subset_filter_dvd hd h₀ hz)
   rw [card_image_of_injective _ fun i j hij ↦ by simpa [hd.ne'] using hij, card_range] at hcard
-  exact mem_image.2 ⟨q, mem_range.2 hcard, rfl⟩
+  exact vadd_mem_vadd_finset (mem_smul.2 ⟨q, mem_range.2 hcard, d, mem_singleton_self d, by simp⟩)
 
 variable {n : ℕ} [NeZero n]
 
@@ -110,14 +113,14 @@ terms. -/
 private lemma exists_progression_of_sub_mem (H : AddSubgroup (ZMod n)) (x : ZMod n)
     (a₀ : ℤ) :
     ∃ (a d : ℤ) (L : ℕ), L ≤ Nat.card H ∧ ∀ z ∈ Ico a₀ (a₀ + n), (z : ZMod n) - x ∈ H →
-      z ∈ (range L).image fun i : ℕ ↦ a + i * d := by
+      z ∈ (a +ᵥ range L • {d} : Finset ℤ) := by
   by_cases hz₁ : ∃ z₁ : ℤ, (z₁ : ZMod n) - x ∈ H
   · obtain ⟨z₁, hz₁⟩ := hz₁
     obtain ⟨d, hd, hdH⟩ := exists_pos_forall_intCast_mem_iff_dvd H
     have hiff (z : ℤ) : (z : ZMod n) - x ∈ H ↔ d ∣ z - z₁ := by
       rw [← hdH, Int.cast_sub, ← H.add_mem_cancel_left (y := (z : ZMod n) - z₁) hz₁,
         sub_add_sub_cancel']
-    obtain ⟨a, ha⟩ := exists_filter_dvd_sub_subset_image a₀ (a₀ + n) z₁ hd
+    obtain ⟨a, ha⟩ := exists_filter_dvd_sub_subset_vadd a₀ (a₀ + n) z₁ hd
     refine ⟨a, d, #{z ∈ Ico a₀ (a₀ + n) | d ∣ z - z₁},
       card_le_natCard_of_sub_mem (x := x) (filter_subset _ _) ?_, ?_⟩
     · intro z hz
@@ -133,10 +136,9 @@ lemma exists_progression_card_sdiff_add_le {S S₀ : Finset ℤ} {a₀ : ℤ} (h
     (hI : S₀ ⊆ Ico a₀ (a₀ + n)) (H : AddSubgroup (ZMod n)) (x : ZMod n)
     {A' : Finset (ZMod n)} (hA' : ∀ y ∈ S₀.image ((↑) : ℤ → ZMod n) \ A', y - x ∈ H) :
     ∃ (a d : ℤ) (L : ℕ), L ≤ Nat.card H ∧
-      #(S \ (range L).image fun i : ℕ ↦ a + i * d) + #S₀ ≤ #S + #A' := by
+      #(S \ (a +ᵥ range L • {d})) + #S₀ ≤ #S + #A' := by
   obtain ⟨a, d, L, hL, hcov⟩ := exists_progression_of_sub_mem H x a₀
-  have hsub : S \ (range L).image (fun i : ℕ ↦ a + i * d) ⊆
-      (S \ S₀) ∪ {z ∈ S₀ | Int.cast z ∈ A'} := by
+  have hsub : S \ (a +ᵥ range L • {d}) ⊆ (S \ S₀) ∪ {z ∈ S₀ | Int.cast z ∈ A'} := by
     intro z hz
     obtain ⟨hzS, hzL⟩ := mem_sdiff.1 hz
     by_contra hz'

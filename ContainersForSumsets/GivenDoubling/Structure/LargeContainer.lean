@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Prod
 import ContainersForSumsets.PopularSums.MissingSums
 import ContainersForSumsets.PopularSums.NearProgression
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -83,7 +83,7 @@ private lemma exists_progression_of_le_of_le {A B : Finset ℤ} {ε W : ℝ} {t 
     (hb : #B ≤ (1 / 2 + ε) * (W + 1)) (ht : ε * W ≤ t) (ht' : t ≤ 2 * ε * W)
     (h : #((B ×ˢ B).filter fun (a, b) ↦ a + b ∉ A) ≤ ε ^ 2 * #B ^ 2) :
     ∃ (a d : ℤ) (L : ℕ), L ≤ W / 2 + 2 ^ 11 * ε * W ∧
-      #(B \ (range L).image fun i : ℕ ↦ a + i * d) ≤ 5 * ε * W := by
+      #(B \ (a +ᵥ range L • {d})) ≤ 5 * ε * W := by
   have hW₀ : 0 < W := by nlinarith
   have hε₄ : ε ≤ 1 / 4 := by grind
   obtain ⟨a, d, L, hL, hT⟩ := PopularSums.exists_progression_of_sum_min_addConvolution_le (S := B)
@@ -92,7 +92,7 @@ private lemma exists_progression_of_le_of_le {A B : Finset ℤ} {ε W : ℝ} {t 
     (cast_sum_min_addConvolution_le hε hε₄ hW₀ hA hB
       (by grind [mul_le_mul_of_nonneg_right hε' hW₀.le]) ht h)
   refine ⟨a, d, L, hL.trans (add_six_mul_le hε.le hε₄ (by grind) hb ht'), ?_⟩
-  grind [(mod_cast hT : (2 * #(B \ (range L).image fun i : ℕ ↦ a + i * d) : ℝ) ≤ 5 * t)]
+  grind [(mod_cast hT : (2 * #(B \ (a +ᵥ range L • {d})) : ℝ) ≤ 5 * t)]
 
 /-- A large container `B` has at most `W / 2 + ε * W + 1` elements, and all but at most
 `5 * ε * W` of them lie in a progression with at most `W / 2 + 2 ^ 11 * ε * W` terms. -/
@@ -100,7 +100,7 @@ lemma exists_progression_of_card_filter_add_notMem_le {A B : Finset ℤ} {ε W :
     (hε' : ε ≤ 1 / 2 ^ 14) (hW : 4 ≤ ε * W) (hA : #A ≤ W) (hB : (1 - ε) * W / 2 < #B)
     (h : #((B ×ˢ B).filter fun (a, b) ↦ a + b ∉ A) ≤ ε ^ 2 * #B ^ 2) :
     #B ≤ W / 2 + ε * W + 1 ∧ ∃ (a d : ℤ) (L : ℕ), L ≤ W / 2 + 2 ^ 11 * ε * W ∧
-      #(B \ (range L).image fun i : ℕ ↦ a + i * d) ≤ 5 * ε * W := by
+      #(B \ (a +ᵥ range L • {d})) ≤ 5 * ε * W := by
   have hW₀ : 0 < W := by nlinarith
   have hb : #B ≤ (1 / 2 + ε) * (W + 1) := by
     grw [← hA]

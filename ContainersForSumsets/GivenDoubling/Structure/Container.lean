@@ -27,6 +27,7 @@ with a given doubling constant*.
 public section
 
 open Finset Real
+open scoped Pointwise
 
 namespace GivenDoubling
 
@@ -36,7 +37,7 @@ variable {s : ℕ} {K ε : ℝ}
 almost in a progression. -/
 private lemma almostInProgression_of_card_inter_sdiff_le {J B : Finset ℤ} {τ ℓ : ℝ} {a d : ℤ}
     {L : ℕ} (hJ : J ⊆ B) (hL : L ≤ ℓ)
-    (hτ : #(J ∩ (B \ (range L).image fun i : ℕ ↦ a + i * d)) ≤ τ) : AlmostInProgression J τ ℓ :=
+    (hτ : #(J ∩ (B \ (a +ᵥ range L • {d}))) ≤ τ) : AlmostInProgression J τ ℓ :=
   ⟨_, inter_subset_left, hτ, a, d, L, hL, fun z hz ↦ by grind⟩
 
 /-- If `b ≤ (1 - ε) * (K * s) / 2`, then the ratio of `b.choose s` to `⌊K * s / 2⌋₊.choose s` is at

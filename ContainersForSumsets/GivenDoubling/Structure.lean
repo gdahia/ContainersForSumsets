@@ -157,7 +157,7 @@ theorem card_filter_not_exists_progression_le_exp_mul {n s : ℕ} {K : ℝ} (hK 
         ¬∃ T ⊆ J, #T ≤ 2 ^ 15 * (K ^ (1 / 6 : ℝ) * s ^ (5 / 6 : ℝ) * √(log n)) ∧
           ∃ (a d : ℤ) (L : ℕ),
             L ≤ K * s / 2 + 2 ^ 17 * (K ^ (7 / 6 : ℝ) * s ^ (5 / 6 : ℝ) * √(log n)) ∧
-            J \ T ⊆ (range L).image fun i : ℕ ↦ a + i * d} ≤
+            J \ T ⊆ a +ᵥ range L • {d}} ≤
       exp (-(K ^ (1 / 6 : ℝ) * s ^ (5 / 6 : ℝ) * √(log n))) *
         #{J ∈ (Icc (1 : ℤ) n).powersetCard s | #(J + J) ≤ K * s} := by
   convert card_not_almostInProgression_le hK hs using 4

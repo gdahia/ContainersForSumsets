@@ -35,7 +35,8 @@ lemma almostInProgression_of_subset_Icc {J : Finset ℤ} {n : ℕ} {τ ℓ : ℝ
   refine ⟨∅, empty_subset _, by simpa using hτ, 1, 1, n, hn, ?_⟩
   intro z hz
   obtain ⟨h₁, h₂⟩ := mem_Icc.1 (hJ (sdiff_subset hz))
-  exact mem_image.2 ⟨(z - 1).toNat, mem_range.2 (by grind), by grind⟩
+  simp only [mem_vadd_finset, mem_smul, mem_range, mem_singleton]
+  exact ⟨z - 1, ⟨(z - 1).toNat, by grind, 1, rfl, by grind [nsmul_eq_mul]⟩, by simp⟩
 
 /-- The sumset of a subset of `Icc 1 N` has at most `2 * N` elements. -/
 private lemma card_add_self_le_of_subset_Icc {J : Finset ℤ} {N : ℕ} (hJ : J ⊆ Icc 1 N) :

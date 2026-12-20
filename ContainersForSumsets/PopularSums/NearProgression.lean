@@ -88,7 +88,7 @@ theorem exists_progression_of_sum_min_addConvolution_le {S : Finset ℤ} {t : �
     (hδ : 0 ≤ δ) (hS : δ * #S + 5 * t ≤ #S / 4)
     (h : (∑ x ∈ S + S, min (S.addConvolution S x) t : ℕ) ≤ (2 + δ) * #S * t) :
     ∃ (a d : ℤ) (L : ℕ), L ≤ (1 + 2 * δ) * #S + 6 * t ∧
-      2 * #(S \ (range L).image fun i : ℕ ↦ a + i * d) ≤ 5 * t := by
+      2 * #(S \ (a +ᵥ range L • {d})) ≤ 5 * t := by
   have hN := two_mul_le_of_mul_add_le hδ hS
   obtain ⟨a₀, n, S₀, hn, hS₀, hI, hlt, hsum⟩ := exists_image_intCast_sum_min_le ht hN
   have : NeZero n := ⟨hn⟩

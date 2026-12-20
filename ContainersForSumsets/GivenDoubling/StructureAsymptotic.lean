@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ContainersForSumsets.GivenDoubling.Constants
+public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import ContainersForSumsets.GivenDoubling.CountAsymptotic.ErrorTerm
 import ContainersForSumsets.GivenDoubling.Structure
@@ -81,7 +82,7 @@ private lemma almostInProgression_of_card_le_one {J : Finset ℤ} {τ ℓ : ℝ}
   refine ⟨∅, empty_subset _, by simpa, a, 0, #J, hℓ, ?_⟩
   intro x hx
   rw [sdiff_empty] at hx
-  exact mem_image.2 ⟨0, mem_range.2 (card_pos.2 ⟨x, hx⟩), by simp [mem_singleton.1 (ha hx)]⟩
+  simpa [mem_vadd_finset, mem_smul, mem_singleton.1 (ha hx)] using ⟨0, card_pos.2 ⟨x, hx⟩⟩
 
 /-- Theorem 1.2 when `n ≤ 1`. Every set is almost in a progression. -/
 private lemma almostInProgression_of_mem_powersetCard {δ K : ℝ} {n s : ℕ} {J : Finset ℤ}
@@ -141,7 +142,7 @@ theorem card_filter_not_exists_progression_le_mul {n s : ℕ} {δ K : ℝ} (hδ 
     (hs : Structure.C δ * K * log n ^ 3 ≤ s) :
     #{J ∈ (Icc (1 : ℤ) n).powersetCard s | #(J + J) ≤ K * s ∧
         ¬∃ T ⊆ J, #T ≤ δ * s ∧ ∃ (a d : ℤ) (L : ℕ), L ≤ (1 + δ) * (K * s / 2) ∧
-          J \ T ⊆ (range L).image fun i : ℕ ↦ a + i * d} ≤
+          J \ T ⊆ a +ᵥ range L • {d}} ≤
       δ * #{J ∈ (Icc (1 : ℤ) n).powersetCard s | #(J + J) ≤ K * s} := by
   convert card_not_almostInProgression_le_mul hδ hK hs using 4
   rfl

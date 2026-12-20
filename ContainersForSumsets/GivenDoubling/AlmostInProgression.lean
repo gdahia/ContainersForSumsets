@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Lemma
 
 /-!
@@ -25,13 +25,14 @@ doubling constant*.
 @[expose] public section
 
 open Finset
+open scoped Pointwise
 
 namespace GivenDoubling
 
 /-- There is `T ⊆ J` with `#T ≤ τ` such that `J \ T` lies in an arithmetic progression with first
 term `a`, difference `d` and `L` terms, where `L ≤ ℓ`. -/
 def AlmostInProgression (J : Finset ℤ) (τ ℓ : ℝ) : Prop :=
-  ∃ T ⊆ J, #T ≤ τ ∧ ∃ (a d : ℤ) (L : ℕ), L ≤ ℓ ∧ J \ T ⊆ (range L).image fun i : ℕ ↦ a + i * d
+  ∃ T ⊆ J, #T ≤ τ ∧ ∃ (a d : ℤ) (L : ℕ), L ≤ ℓ ∧ J \ T ⊆ a +ᵥ range L • {d}
 
 /-- Being almost in a progression is monotone in both parameters. -/
 lemma AlmostInProgression.mono {J : Finset ℤ} {τ τ' ℓ ℓ' : ℝ} (h : AlmostInProgression J τ ℓ)

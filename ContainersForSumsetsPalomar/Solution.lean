@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import ContainersForSumsets.GivenDoubling.Constants
+public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import ContainersForSumsets.GivenDoubling.CountAsymptotic
 import ContainersForSumsets.GivenDoubling.CountAsymptotic.ErrorTerm
@@ -46,7 +47,7 @@ theorem card_filter_not_exists_progression_le_mul' {n s : ℕ} {δ K : ℝ} (hδ
     (hs : C δ * K * log n ^ 3 ≤ s) :
     #{J ∈ (Icc (1 : ℤ) n).powersetCard s | #(J + J) ≤ K * s ∧
         ¬∃ T ⊆ J, #T ≤ δ * s ∧ ∃ (a d : ℤ) (L : ℕ), L ≤ (1 + δ) * (K * s / 2) ∧
-          J \ T ⊆ (range L).image fun i : ℕ ↦ a + i * d} ≤
+          J \ T ⊆ a +ᵥ range L • {d}} ≤
       δ * #{J ∈ (Icc (1 : ℤ) n).powersetCard s | #(J + J) ≤ K * s} :=
   card_filter_not_exists_progression_le_mul hδ hK
     (mul_mul_pow_le_of_le (by grind) (log_natCast_nonneg _) (Structure.C_le_C hδ) hs)
